@@ -1,0 +1,62 @@
+---
+// Artigo: isenção do Imposto de Renda para quem ganha até R$ 5 mil.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+
+const faixas: [string, string][] = [
+  ['Até R$ 5.000 por mês', 'Isento: o IR retido na fonte fica zerado.'],
+  ['De R$ 5.000,01 a R$ 7.350', 'Desconto parcial: o imposto diminui, e o desconto é menor quanto mais perto de R$ 7.350.'],
+  ['Acima de R$ 7.350', 'Sem mudança: vale a tabela progressiva de antes.'],
+];
+---
+<Artigo
+  titulo="Ganho até R$ 5 mil: o que muda no meu Imposto de Renda" descricao="A isenção do IR para quem ganha até R$ 5 mil por mês: quem tem direito, quando começa, o desconto parcial até R$ 7.350 e a declaração."
+  editoria="seus-direitos" formato="Explicador" icone="landmark" trilha="IR até R$ 5 mil"
+  tituloLongo="Ganho até R$ 5 mil: o que muda no meu Imposto de Renda"
+  linhaFina="Desde janeiro de 2026, quem ganha até R$ 5 mil por mês deixa de ter Imposto de Renda descontado do salário. Veja o que muda no holerite e na declaração."
+  leitura={4}
+  indice={[{ id: 'o-que-mudou', texto: 'O que mudou' }, { id: 'faixas', texto: 'Quem paga quanto' }, { id: 'holerite', texto: 'No holerite' }, { id: 'declaracao', texto: 'E a declaração?' }]}
+  ajuda={['Receita Federal (gov.br/receitafederal)', 'Núcleos de Apoio Contábil e Fiscal (NAF)']}
+  fontes={[
+    { texto: 'Lei 15.270/2025: isenção do IR para rendimentos de até R$ 5.000 por mês e redução parcial até R$ 7.350, a partir de 2026', link: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm' },
+    { texto: 'Receita Federal: regras da declaração anual de cada ano (obrigatoriedade, prazos e limites)', link: 'https://www.gov.br/receitafederal' },
+  ]}
+  continuar={[
+    { editoria: 'Seus Direitos', titulo: 'Como entender o seu holerite linha por linha', caminho: 'seus-direitos/holerite' },
+    { editoria: 'Ferramentas', titulo: 'Salário líquido', caminho: 'ferramentas/salario-liquido' },
+    { editoria: 'Ferramentas', titulo: 'Calculadora de 13º e férias', caminho: 'ferramentas/calculadora-de-13-e-ferias' },
+  ]}
+  economy={{ pergunta: 'Quem paga a conta da isenção?', complemento: 'explica a compensação com a tributação de altas rendas.' }}>
+
+  <EmUmaFrase>desde 2026, quem recebe até R$ 5 mil por mês não tem mais Imposto de Renda descontado do salário; entre R$ 5 mil e R$ 7.350 o imposto diminui; acima disso, nada muda.</EmUmaFrase>
+
+  <h2 id="o-que-mudou">O que mudou</h2>
+  <p>A Lei 15.270/2025 ampliou a isenção do Imposto de Renda da pessoa física. Para salários, aposentadorias e outros rendimentos tributáveis de até <b>R$ 5.000 por mês</b>, o imposto retido na fonte passa a ser zero a partir dos pagamentos de janeiro de 2026.</p>
+  <p>Para compensar, a mesma lei criou uma tributação mínima para quem tem renda muito alta, acima de R$ 600 mil por ano.</p>
+
+  <h2 id="faixas">Quem paga quanto</h2>
+  <TabelaOnde cabecalho={['Quanto você recebe', 'O que acontece']} linhas={faixas} />
+  <Caixa tipo="padrao" titulo="Conta com o salário bruto">
+    <p>O limite vale para o rendimento tributável do mês, não para o que cai na conta. Hora extra, comissão e adicionais entram na soma. Num mês com muita hora extra, o valor pode passar de R$ 5 mil e ter algum imposto.</p>
+  </Caixa>
+
+  <h2 id="holerite">No holerite</h2>
+  <p>A linha "IRRF" deve vir zerada ou nem aparecer. Se ainda houver desconto de IR com salário de até R$ 5 mil, pergunte ao RH. O <b>13º</b> e as <b>férias</b> têm tributação própria: confira cada pagamento.</p>
+  <p>Quer ver o líquido sem IR? Use a <a href={url('ferramentas/salario-liquido')}>calculadora de salário líquido</a>.</p>
+
+  <h2 id="declaracao">E a declaração anual?</h2>
+  <ul>
+    <li>A declaração entregue em 2026 se refere a 2025 e ainda segue as regras antigas.</li>
+    <li>A primeira declaração com a nova isenção é a de 2027, sobre os rendimentos de 2026.</li>
+    <li>Ser isento no salário não significa estar livre de declarar: a obrigação depende de outras regras do ano, como bens, rendimentos isentos e atividade rural. Confira na Receita Federal antes do prazo.</li>
+  </ul>
+  <Caixa tipo="alerta" titulo="Cuidado com golpe">
+    <p>A Receita não manda link por SMS ou WhatsApp para "liberar restituição" ou "regularizar CPF". Acesse só pelo site gov.br ou pelo app oficial.</p>
+  </Caixa>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Pegue o holerite de janeiro de 2026 em diante e confira a linha do IRRF. Se você ganha até R$ 5 mil e houve desconto, peça a correção ao RH por escrito.</p>
+  </Caixa>
+</Artigo>

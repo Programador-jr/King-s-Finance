@@ -1,12 +1,12 @@
 ---
 // Folha pautada com margem vermelha: a marca visual da King's Finance.
 // Linhas internas: <div class="lin">, <div class="lin lin--menos"> e <div class="total">.
-interface Props { titulo?: string; icone?: string; como?: 'div' | 'form'; id?: string; class?: string; }
+interface Props { titulo?: string; icone?: string; como?: 'div' | 'form'; id?: string; class?: string; [chave: string]: any; }
 import Icone from './Icone.astro';
-const { titulo, icone, como = 'div', id, class: classe } = Astro.props;
+const { titulo, icone, como = 'div', id, class: classe, ...resto } = Astro.props;
 const Tag = como;
 ---
-<Tag class:list={['caderno', classe]} id={id} {...(como === 'form' ? { onsubmit: 'return false' } : {})}>
+<Tag class:list={['caderno', classe]} id={id} {...(como === 'form' ? { onsubmit: 'return false' } : {})} {...resto}>
   {titulo && <h2 class="caderno__titulo">{icone && <Icone nome={icone as any} />}{titulo}</h2>}
   <slot />
 </Tag>

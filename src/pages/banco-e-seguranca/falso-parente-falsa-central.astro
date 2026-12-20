@@ -1,0 +1,68 @@
+---
+// Artigo: golpe do falso parente e da falsa central.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+
+const sinais: [string, string][] = [
+  ['"Troquei de número"', 'Mensagem de um número desconhecido com a foto de um parente, pedindo para salvar o contato novo.'],
+  ['Pressa', '"Preciso pagar uma conta hoje", "o banco vai bloquear", "é urgente". A pressa é para você não ter tempo de pensar.'],
+  ['Segredo', '"Não conta para ninguém", "depois te explico". O golpista quer evitar que você confirme a história.'],
+  ['Pix para terceiro', 'O dinheiro vai para uma conta no nome de outra pessoa, nunca do parente.'],
+  ['"Central de segurança"', 'Ligação dizendo que houve compra suspeita e pedindo senha, código, transferência para "conta segura" ou instalar um app.'],
+];
+---
+<Artigo
+  titulo="Golpe do falso parente e da falsa central: como reconhecer" descricao="Como reconhecer o golpe do falso parente no WhatsApp e da falsa central do banco, o que fazer se cair e como proteger a família."
+  editoria="banco-e-seguranca" formato="Checklist" icone="siren" trilha="Falso parente e falsa central"
+  tituloLongo="Golpe do falso parente e da falsa central: como reconhecer"
+  linhaFina="Os dois golpes mais comuns usam a mesma arma: pressa e medo. Saber os sinais protege você e quem você ama."
+  leitura={5}
+  indice={[{ id: 'parente', texto: 'Falso parente' }, { id: 'central', texto: 'Falsa central' }, { id: 'sinais', texto: 'Os sinais' }, { id: 'proteger', texto: 'Como se proteger' }]}
+  ajuda={['Seu banco (número do cartão)', 'Delegacia on-line', 'Procon']}
+  fontes={[
+    { texto: 'Banco Central: Mecanismo Especial de Devolução (MED) do Pix e orientações sobre golpes', link: 'https://www.bcb.gov.br/estabilidadefinanceira/pix' },
+    { texto: 'Febraban: alertas sobre golpes da falsa central e do falso parente', link: 'https://portal.febraban.org.br' },
+    { texto: 'Código Penal, art. 171 (estelionato), com a qualificação de fraude eletrônica da Lei 14.155/2021' },
+  ]}
+  continuar={[
+    { editoria: 'Banco e Segurança', titulo: 'Fiz um Pix para golpista. E agora?', caminho: 'banco-e-seguranca/pix-para-golpista' },
+    { editoria: 'Ferramentas', titulo: 'Checklist anti-golpe', caminho: 'ferramentas/checklist-anti-golpe' },
+    { editoria: 'Banco e Segurança', titulo: 'Dinheiro esquecido: como consultar os Valores a Receber', caminho: 'banco-e-seguranca/valores-a-receber' },
+  ]}>
+
+  <EmUmaFrase>se um parente pede dinheiro de um número novo ou um "funcionário do banco" liga pedindo senha, código ou transferência, desligue e confirme por outro caminho antes de fazer qualquer coisa.</EmUmaFrase>
+
+  <h2 id="parente">O golpe do falso parente</h2>
+  <p>O golpista pega a foto de um filho, sobrinho ou neto nas redes sociais e manda mensagem de um número novo: "oi, mãe, troquei de celular". Depois de algumas conversas, vem o pedido: pagar uma conta urgente, um boleto ou um Pix para "um amigo".</p>
+  <p><b>Como confirmar:</b> ligue para o número antigo da pessoa ou faça uma pergunta que só ela saberia responder. Golpista foge de chamada de vídeo.</p>
+
+  <h2 id="central">O golpe da falsa central</h2>
+  <p>Alguém liga, às vezes com o nome do banco na tela, dizendo que houve uma compra suspeita. Para "cancelar", pede a senha, o código que chegou por SMS, que você instale um aplicativo ou transfira o dinheiro para uma "conta de segurança".</p>
+  <Caixa tipo="alerta" titulo="O banco nunca">
+    <ul>
+      <li>pede senha, código do SMS ou token por telefone;</li>
+      <li>pede para transferir dinheiro para "conta segura";</li>
+      <li>manda motoboy buscar o cartão;</li>
+      <li>pede para instalar aplicativo de acesso remoto.</li>
+    </ul>
+  </Caixa>
+  <p><b>Como confirmar:</b> desligue, espere um minuto e ligue você mesmo para o número que está atrás do cartão.</p>
+
+  <h2 id="sinais">Os sinais</h2>
+  <TabelaOnde cabecalho={['Sinal', 'Como aparece']} linhas={sinais} />
+  <p>Na dúvida, responda o <a href={url('ferramentas/checklist-anti-golpe')}>checklist anti-golpe</a>: são perguntas rápidas que mostram se a mensagem tem cara de golpe.</p>
+
+  <h2 id="proteger">Como se proteger</h2>
+  <ul>
+    <li>Combine com a família uma <b>palavra-código</b> para pedidos de dinheiro.</li>
+    <li>Ative a <b>verificação em duas etapas</b> no WhatsApp.</li>
+    <li>Reduza o limite do Pix noturno no app do banco.</li>
+    <li>Deixe as fotos e a lista de amigos das redes sociais visíveis só para contatos.</li>
+  </ul>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Caiu no golpe? Avise o banco na hora e peça o MED do Pix. <a href={url('banco-e-seguranca/pix-para-golpista')}>Veja o passo a passo</a>. Ainda não caiu? Mande este texto para o grupo da família hoje.</p>
+  </Caixa>
+</Artigo>

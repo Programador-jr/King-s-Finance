@@ -1,0 +1,50 @@
+---
+// Ferramenta: à vista ou parcelado.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import CalculadoraParcelado from '../../components/ferramentas/CalculadoraParcelado.astro';
+import PerguntasFrequentes from '../../components/ferramentas/PerguntasFrequentes.astro';
+import { geladeira } from '../../data/cabe/geladeira.js';
+
+const { aVista, parcela, parcelas } = geladeira.decisao;
+const perguntas = [
+  { pergunta: 'A loja diz "sem juros". Pode ter juros mesmo assim?', resposta: 'Pode. Se o preço à vista é menor que o total parcelado, os juros estão embutidos no preço. "Sem juros" de verdade é quando o total das parcelas é igual ao preço à vista.' },
+  { pergunta: 'Por que a taxa muda quando a primeira parcela é paga na hora?', resposta: 'Porque você fica menos tempo com o dinheiro. Pagando a primeira parcela no ato, a mesma diferença de preço corresponde a uma taxa mensal maior.' },
+  { pergunta: 'Parcelar no cartão é a mesma coisa?', resposta: 'O parcelado da loja no cartão segue a mesma conta. Já o "parcelado com juros do banco" e o rotativo têm taxas próprias, que aparecem na fatura e no contrato. Confira sempre o Custo Efetivo Total (CET).' },
+];
+const fontes = [
+  { texto: 'Código de Defesa do Consumidor, Lei 8.078/1990, art. 52: no crédito, a loja deve informar o preço à vista, os juros, os acréscimos e o total a pagar', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm' },
+  { texto: 'Lei 13.455/2017: autoriza preços diferentes conforme a forma de pagamento (desconto à vista)', link: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13455.htm' },
+  { texto: 'Taxa embutida calculada pela fórmula de valor presente de parcelas iguais (tabela Price).' },
+];
+---
+<Base titulo="À vista ou parcelado?" descricao="Descubra os juros escondidos no parcelamento sem juros: total pago, taxa ao mês e ao ano e o desconto de pagar à vista.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'À vista ou parcelado' }]} />
+  <CabecalhoFerramenta icone="trending-up" titulo="À vista ou parcelado “sem juros”?" apoio="Coloque o preço à vista e as parcelas que a loja ofereceu. A conta mostra quanto você paga a mais e qual é a taxa de juros escondida no preço." />
+  <CalculadoraParcelado aVista={aVista} parcela={parcela} parcelas={parcelas} />
+  <div class="duas">
+    <section>
+      <h2 class="titulo-secao">Como calculamos</h2>
+      <p>Procuramos a taxa de juros mensal que faz as parcelas valerem, hoje, o mesmo que o preço à vista. É a mesma conta que bancos e lojas usam para calcular as prestações.</p>
+      <p>O <b>desconto de pagar à vista</b> mostra quanto o à vista é mais barato em relação ao total parcelado.</p>
+      <Caixa tipo="lei" titulo="O que a lei garante">
+        <ul>
+          <li>No crediário, a loja é obrigada a informar <b>o preço à vista, os juros e o total</b> antes da compra (CDC, art. 52).</li>
+          <li>A loja pode dar desconto para pagamento à vista (Lei 13.455/2017). Pergunte sempre.</li>
+        </ul>
+      </Caixa>
+    </section>
+    <PerguntasFrequentes perguntas={perguntas} />
+  </div>
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+  <LinkEconomy pergunta="Por que os juros no Brasil são tão altos?" complemento="explica a Selic e o custo do crédito." />
+</Base>
+<style>
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+  @media (max-width: 900px) { .duas { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

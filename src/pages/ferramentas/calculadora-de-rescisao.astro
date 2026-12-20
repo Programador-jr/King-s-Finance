@@ -1,0 +1,54 @@
+---
+// Ferramenta: calculadora de rescisão.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import CalculadoraRescisao from '../../components/ferramentas/CalculadoraRescisao.astro';
+import PerguntasFrequentes from '../../components/ferramentas/PerguntasFrequentes.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+
+const perguntas = [
+  { pergunta: 'O que é "projeção do aviso prévio"?', resposta: 'Quando a empresa paga o aviso sem pedir que você trabalhe, esses dias contam como tempo de serviço. Por isso o 13º e as férias proporcionais podem ganhar mais um mês.' },
+  { pergunta: 'Pedi demissão e não cumpri o aviso. Muda alguma coisa?', resposta: 'Sim. A empresa pode descontar o valor de um salário (o aviso não trabalhado). Esse desconto não aparece nesta estimativa.' },
+  { pergunta: 'Por que o valor que recebi foi menor?', resposta: 'Esta conta mostra valores brutos. Saem INSS e, se for o caso, Imposto de Renda sobre o saldo de salário e o 13º, além de descontos como adiantamentos. Peça o termo de rescisão e confira linha por linha.' },
+  { pergunta: 'A empresa atrasou o pagamento. E agora?', resposta: 'Se passar de 10 dias do fim do contrato, a empresa deve pagar uma multa de um salário a você (CLT, art. 477, § 8º). Procure o sindicato ou a Justiça do Trabalho.' },
+];
+const tipos: [string, string][] = [
+  ['Sem justa causa', 'Saldo, aviso, 13º e férias proporcionais com 1/3, multa de 40% do FGTS, saque do FGTS e seguro-desemprego'],
+  ['Acordo (art. 484-A)', 'Metade do aviso indenizado, 13º e férias com 1/3, multa de 20%, saque de até 80% do FGTS, sem seguro-desemprego'],
+  ['Pedido de demissão', 'Saldo, 13º e férias proporcionais com 1/3. Sem multa, sem saque do FGTS e sem seguro-desemprego'],
+  ['Justa causa', 'Só o saldo de salário e as férias vencidas com 1/3'],
+];
+const fontes = [
+  { texto: 'CLT, arts. 477 (prazo de 10 dias e multa por atraso), 484-A (rescisão por acordo) e 146 (férias na rescisão)', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+  { texto: 'Lei 12.506/2011: aviso prévio proporcional, 30 dias + 3 por ano, até 90 dias', link: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' },
+  { texto: 'Lei 8.036/1990, art. 18: multa de 40% do FGTS na demissão sem justa causa', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
+  { texto: 'Lei 4.090/1962: 13º proporcional, mês com 15 dias ou mais conta como inteiro' },
+  { texto: 'TST, Súmula 261: quem pede demissão tem direito a férias proporcionais' },
+];
+---
+<Base titulo="Calculadora de rescisão" descricao="Estime as verbas da sua rescisão: saldo de salário, aviso prévio, 13º, férias com 1/3, multa do FGTS e o que dá para sacar.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Calculadora de rescisão' }]} />
+  <CabecalhoFerramenta icone="briefcase-business" titulo="Calculadora de rescisão" apoio="Coloque o salário, as datas e como foi a saída. A conta estima o que a empresa precisa pagar e quanto do FGTS você pode sacar." />
+  <CalculadoraRescisao salario={2200} admissao="2023-03-10" saida="2026-12-10" saldoFgts={7900} />
+  <div class="duas">
+    <section>
+      <h2 class="titulo-secao">O que entra em cada tipo de saída</h2>
+      <TabelaOnde cabecalho={['Tipo', 'O que você recebe']} linhas={tipos} />
+      <Caixa tipo="alerta" titulo="Esta conta é uma estimativa">
+        <p>Horas extras, comissões, adicionais e acordos coletivos mudam o valor. Use o resultado para conferir o termo de rescisão e, se algo não bater, procure o sindicato ou a Defensoria Pública.</p>
+      </Caixa>
+    </section>
+    <PerguntasFrequentes perguntas={perguntas} />
+  </div>
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+  <LinkEconomy pergunta="Por que o desemprego sobe e desce?" complemento="explica o mercado de trabalho." />
+</Base>
+<style>
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+  @media (max-width: 900px) { .duas { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

@@ -1,15 +1,69 @@
 /* Estilos globais: só o que vale para o site inteiro. Cada seção tem o próprio estilo no seu componente. */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--papel); color: var(--tinta); font: 17px/1.65 var(--sans); }
-a { color: inherit; text-decoration: none; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 17px/1.65 var(--sans); -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+a { color: inherit; text-decoration: none; transition: color .16s ease, background-color .2s ease, border-color .2s ease; }
 svg { flex: none; vertical-align: -4px; }
 img { max-width: 100%; height: auto; }
 .wrap { max-width: var(--largura); margin: 0 auto; padding: 0 20px; }
 .mini { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--suave); }
-.titulo-secao { font-family: var(--display); font-size: 28px; letter-spacing: -.02em; line-height: 1.15; margin: 44px 0 16px; }
+.titulo-secao { font-family: var(--display); font-size: clamp(23px, 3.4vw, 28px); letter-spacing: -.02em; line-height: 1.15; margin: 44px 0 16px; }
 .titulo-secao small { display: block; font: 400 15px var(--sans); color: var(--suave); letter-spacing: 0; }
-.bt { display: inline-flex; gap: 6px; align-items: center; border: var(--borda); border-radius: 8px; padding: 7px 12px; font: 600 14px var(--sans); background: var(--alto); color: var(--tinta); cursor: pointer; }
+.bt { display: inline-flex; gap: 6px; align-items: center; border: var(--borda); border-radius: 8px; padding: 7px 12px; font: 600 14px var(--sans); background: var(--alto); color: var(--tinta); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, color .18s ease; }
 .bt--cheio { background: var(--tinta); color: #fff; }
+.bt:active { transform: translate(1px, 1px); box-shadow: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+input, select, textarea { transition: border-color .16s ease, box-shadow .16s ease; }
+input:focus-visible, select:focus-visible { outline-offset: 1px; }
+
+/* Movimento: cartões e botões "levantam" com a sombra sólida da marca. Só em aparelhos com mouse. */
+@media (hover: hover) {
+  .bt:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--tinta); }
+  .bt--cheio:hover { box-shadow: 3px 3px 0 var(--destaque); }
+  a.cartao, a.rel, a.ferramenta, .caminho, .situacao, .cab-destaque { transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s cubic-bezier(.2, .8, .2, 1); }
+  a.cartao:hover, a.rel:hover, a.ferramenta:hover { transform: translate(-3px, -3px); }
+}
+
+/* Sanfonas (<details>) abrem com transição nos navegadores que suportam. */
+:root { interpolate-size: allow-keywords; }
+details::details-content { block-size: 0; overflow: hidden; transition: block-size .28s ease, content-visibility .28s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s ease; }
+details[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+
+/* Entrada das seções ao rolar (classes postas pelo script do Base.astro). */
+.revelar { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2, .8, .2, 1); }
+.revelar.revelado { opacity: 1; transform: none; }
+
+/* Transição suave entre páginas (navegadores com View Transitions entre documentos). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .16s ease both sai-pagina; }
+::view-transition-new(root) { animation: .24s ease both entra-pagina; }
+@keyframes sai-pagina { to { opacity: 0; } }
+@keyframes entra-pagina { from { opacity: 0; transform: translateY(6px); } }
+
+/* Celular: espaço para a barra inferior e trava a rolagem com o painel Explorar aberto. */
+@media (max-width: 900px) {
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  html.menu-aberto { overflow: hidden; }
+  input, select, textarea { font-size: max(16px, 1em); }
+}
+@media (max-width: 400px) {
+  .wrap { padding: 0 16px; }
+  body { font-size: 16px; }
+}
+
+@media print {
+  [data-nao-imprimir], .barra-inferior { display: none !important; }
+  body { background: #fff; padding: 0; }
+  .revelar { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .revelar { opacity: 1; transform: none; }
+}

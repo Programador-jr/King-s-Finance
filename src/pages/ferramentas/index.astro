@@ -1,0 +1,20 @@
+---
+// Índice das ferramentas.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import CabecalhoSecao from '../../components/layout/CabecalhoSecao.astro';
+import ListaConteudos from '../../components/ui/ListaConteudos.astro';
+import Selo from '../../components/ui/Selo.astro';
+import Selos from '../../components/ui/Selos.astro';
+import { editoriaPorSlug, doTipo } from '../../data/conteudos.js';
+
+const editoria = editoriaPorSlug.ferramentas;
+---
+<Base titulo="Ferramentas" descricao={editoria.descricao}>
+  <Trilha itens={[{ texto: 'Ferramentas' }]} />
+  <CabecalhoSecao rotulo="Editoria" icone="wrench" titulo="Ferramentas gratuitas" apoio={editoria.descricao}>
+    <Selos><Selo tom="ok" icone="shield-check">Sem cadastro</Selo><Selo icone="calculator">A conta é feita no seu aparelho</Selo></Selos>
+  </CabecalhoSecao>
+  <h2 class="titulo-secao">Escolha uma ferramenta</h2>
+  <ListaConteudos itens={doTipo('ferramenta')} />
+</Base>

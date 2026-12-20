@@ -4,6 +4,7 @@ import Icone from '../ui/Icone.astro';
 import Foto from '../ui/Foto.astro';
 import Selo from '../ui/Selo.astro';
 import Selos from '../ui/Selos.astro';
+import { url } from '../../lib/url.js';
 interface Props { caso: any; }
 const { caso } = Astro.props;
 const ficha = [['Quem', caso.persona.quem], ['Trabalho', caso.persona.trabalho], ['Casa', caso.persona.casa], ['Cidade', caso.persona.cidade]];
@@ -15,7 +16,7 @@ const ficha = [['Quem', caso.persona.quem], ['Trabalho', caso.persona.trabalho],
     <dl class="persona">{ficha.map(([r, v]) => <div><dt>{r}</dt><dd>{v}</dd></div>)}</dl>
     <Selos><Selo>{caso.faixa}</Selo><Selo icone="calendar-days">Regras de {caso.regras.ano}</Selo><Selo tom="ok">Fonte oficial</Selo></Selos>
   </div>
-  <Foto descricao={caso.foto} proporcao="4 / 3" />
+  <Foto descricao={caso.foto} src={caso.fotoSrc && url(caso.fotoSrc)} proporcao="4 / 3" />
 </section>
 <style>
   .cab { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; padding: 24px 0 10px; }

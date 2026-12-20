@@ -36,6 +36,7 @@ export const geladeira = {
   tituloCurto: 'A geladeira quebrou. Dá para comprar outra em 12 vezes?',
   faixa: 'Faixa A · 1 salário mínimo',
   foto: 'cozinha simples, geladeira antiga aberta',
+  fotoSrc: 'imagens/geladeira.jpg',
   persona: { quem: 'Joana, 34 anos', trabalho: 'CLT, auxiliar de limpeza', casa: 'Aluguel, 2 filhos', cidade: 'São Paulo' },
   regras,
   entra,

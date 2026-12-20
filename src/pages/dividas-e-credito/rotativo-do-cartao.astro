@@ -1,0 +1,73 @@
+---
+// Artigo: rotativo do cartão.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import Caderno from '../../components/ui/Caderno.astro';
+import { url } from '../../lib/url.js';
+import { simularDivida } from '../../lib/calculos/dividas.js';
+import { reais, duracao } from '../../lib/formato.js';
+
+// Exemplo ilustrativo: R$ 1.000 no rotativo a 14% ao mês.
+const saldo = 1000;
+const taxa = 0.14;
+const soMinimo = simularDivida({ saldo, taxaMensal: taxa, pagamento: 150 });
+const umMesDeJuros = Math.round(saldo * taxa * 100) / 100;
+---
+<Artigo
+  titulo="Rotativo do cartão: por que é a dívida mais cara" descricao="Como funciona o rotativo do cartão de crédito, quanto ele custa, o limite de 100% dos juros e como sair dele."
+  editoria="dividas-e-credito" formato="Explicador" icone="credit-card" trilha="Rotativo do cartão"
+  tituloLongo="Rotativo do cartão: por que é a dívida mais cara"
+  linhaFina="Pagar só o mínimo da fatura parece um alívio, mas o resto vira uma das dívidas mais caras do país. Entenda a conta e como sair."
+  leitura={5}
+  indice={[{ id: 'como-funciona', texto: 'Como funciona' }, { id: 'quanto-custa', texto: 'Quanto custa' }, { id: 'lei', texto: 'O que a lei garante' }, { id: 'sair', texto: 'Como sair' }]}
+  ajuda={['Procon', 'consumidor.gov.br', 'Defensoria Pública']}
+  fontes={[
+    { texto: 'Lei 14.690/2023 (Desenrola) e Resolução CMN 5.112/2023: juros e encargos do rotativo limitados a 100% do valor original da dívida, desde janeiro de 2024', link: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14690.htm' },
+    { texto: 'Resolução CMN 4.549/2017: o rotativo só pode ser usado até o vencimento da fatura seguinte; depois, o saldo deve ir para um parcelamento com juros menores' },
+    { texto: 'Banco Central: taxas de juros por instituição, no site do BC (seção "Taxas de juros")', link: 'https://www.bcb.gov.br/estatisticas/txjuros' },
+    { texto: 'Exemplo com taxa ilustrativa de 14% ao mês. Consulte a taxa do seu cartão na fatura.' },
+  ]}
+  continuar={[
+    { editoria: 'Ferramentas', titulo: 'Simulador de dívidas', caminho: 'ferramentas/simulador-de-dividas' },
+    { editoria: 'Cabe no meu bolso?', titulo: 'Vale pegar consignado para quitar o cartão?', caminho: 'cabe-no-meu-bolso/consignado-para-quitar-cartao' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Superendividamento e mínimo existencial', caminho: 'dividas-e-credito/superendividamento' },
+  ]}
+  economy={{ pergunta: 'Por que os juros do cartão são tão altos?', complemento: 'explica o spread bancário e a inadimplência.' }}>
+
+  <EmUmaFrase>quando você paga menos que o total da fatura, o resto entra no rotativo, que cobra juros altíssimos; a lei limita esses juros a 100% da dívida, mas o melhor é sair dele no mês seguinte.</EmUmaFrase>
+
+  <h2 id="como-funciona">Como funciona</h2>
+  <p>Se a fatura é de R$ 1.200 e você paga R$ 300, os R$ 900 que faltam viram um empréstimo automático: o <b>crédito rotativo</b>. Na fatura seguinte, vêm os R$ 900, os juros, o IOF e as compras novas.</p>
+  <p>Pelas regras do Conselho Monetário Nacional, o rotativo só pode durar até a fatura seguinte. Depois disso, o banco precisa oferecer um <b>parcelamento da fatura</b>, com juros menores.</p>
+
+  <h2 id="quanto-custa">Quanto custa</h2>
+  <Caderno titulo="R$ 1.000 no rotativo" icone="calculator">
+    <div class="lin"><span>Dívida</span><b>{reais(saldo)}</b></div>
+    <div class="lin lin--menos"><span>Juros de um mês, a 14%</span><b>{reais(umMesDeJuros)}</b></div>
+    <div class="lin"><span>Pagando R$ 150 por mês, sem o limite da lei</span><b>{duracao(soMinimo.meses)}</b></div>
+    <div class="lin lin--menos"><span>Juros que seriam pagos sem o limite</span><b>{reais(soMinimo.juros ?? 0)}</b></div>
+    <div class="total"><span>Máximo de juros com o limite de 100%</span><b>{reais(saldo)}</b></div>
+    <p class="nota">Exemplo ilustrativo, sem IOF e sem compras novas. Sem a regra de 2024, os juros passariam do valor da própria dívida. Por isso a lei limitou juros e encargos a 100% do valor original.</p>
+  </Caderno>
+
+  <h2 id="lei">O que a lei garante</h2>
+  <Caixa tipo="lei" titulo="Seus direitos">
+    <ul>
+      <li>Desde 2024, juros e encargos do rotativo e do parcelamento da fatura <b>não podem passar de 100%</b> do valor original. Uma dívida de R$ 1.000 não pode passar de R$ 2.000 por causa dos juros.</li>
+      <li>O banco é obrigado a mostrar na fatura a taxa de juros e o <b>Custo Efetivo Total (CET)</b>.</li>
+      <li>Você pode pedir a qualquer momento a portabilidade da dívida para outro banco com juros menores.</li>
+    </ul>
+  </Caixa>
+
+  <h2 id="sair">Como sair</h2>
+  <ol>
+    <li><b>Pare de usar o cartão</b> até quitar. Cada compra nova aumenta a bola de neve.</li>
+    <li><b>Peça o parcelamento da fatura</b> e compare o CET com outras opções.</li>
+    <li><b>Compare com um crédito mais barato</b>, como o consignado, só se a parcela couber no mês. <a href={url('cabe-no-meu-bolso/consignado-para-quitar-cartao')}>Veja a conta</a>.</li>
+    <li>Use o <a href={url('ferramentas/simulador-de-dividas')}>simulador de dívidas</a> para ver em quanto tempo cada opção termina.</li>
+  </ol>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Abra a última fatura e procure "juros do rotativo" e "CET". Anote os dois. Se você está pagando só o mínimo há mais de um mês, ligue para o banco hoje e peça o parcelamento por escrito.</p>
+  </Caixa>
+</Artigo>

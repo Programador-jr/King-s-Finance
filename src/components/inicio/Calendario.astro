@@ -1,15 +1,62 @@
 ---
-// Calendário do mês: pagamentos, prazos e reajustes.
+// Calendário do bolso: datas fixas em lei e regras recorrentes, ordenadas pelas mais próximas.
 import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
 import { calendario } from '../../data/inicio.js';
+import { selecionarCalendario } from '../../lib/calendario.js';
+
+const visiveis = new Set(selecionarCalendario(calendario).map((i) => `${i.data}|${i.texto}`));
+const ordenados = [
+  ...selecionarCalendario(calendario),
+  ...calendario.filter((i) => !visiveis.has(`${i.data}|${i.texto}`)),
+];
 ---
-<section>
+<section data-calendario>
   <h3><Icone nome="calendar-days" tamanho={18} /> Calendário</h3>
-  {calendario.itens.map((i) => <p><b>{i.data}</b> · {i.texto}</p>)}
-  <p class="aviso">{calendario.aviso}</p>
+  <ul>
+    {ordenados.map((i) => (
+      <li
+        data-tipo={i.tipo}
+        data-mes={i.mes ?? ''}
+        data-dia={i.dia ?? ''}
+        hidden={!visiveis.has(`${i.data}|${i.texto}`)}
+      >
+        <a href={url(i.caminho)}><b>{i.data}</b> · {i.texto}</a>
+      </li>
+    ))}
+  </ul>
 </section>
+
+<script>
+  import { selecionarCalendario } from '../../lib/calendario.js';
+
+  const secao = document.querySelector('[data-calendario]');
+  const lista = secao?.querySelector('ul');
+  if (lista) {
+    const elementos = [...lista.querySelectorAll('li')];
+    const itens = elementos.map((el) => ({
+      el,
+      tipo: el.dataset.tipo,
+      mes: el.dataset.mes ? Number(el.dataset.mes) : undefined,
+      dia: el.dataset.dia ? Number(el.dataset.dia) : undefined,
+    }));
+    const escolhidos = selecionarCalendario(itens, new Date());
+    const ativos = new Set(escolhidos.map((i) => i.el));
+    escolhidos.forEach((i) => {
+      i.el.hidden = false;
+      lista.appendChild(i.el);
+    });
+    elementos.forEach((el) => {
+      if (!ativos.has(el)) el.hidden = true;
+    });
+  }
+</script>
+
 <style>
   h3 { font-family: var(--display); font-size: 18px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
-  p { font-size: 14px; margin: 0 0 8px; }
-  .aviso { color: var(--suave); font-size: 12px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { font-size: 14px; margin: 0 0 8px; }
+  li[hidden] { display: none; }
+  a { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
+  a:hover { color: var(--destaque); text-decoration-color: var(--destaque); }
 </style>

@@ -1,0 +1,109 @@
+---
+// Artigo: o que pagar primeiro quando não dá para pagar tudo.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import CabecalhoArtigo from '../../components/artigo/CabecalhoArtigo.astro';
+import CorpoArtigo from '../../components/artigo/CorpoArtigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import OuvirTexto from '../../components/artigo/OuvirTexto.astro';
+import IndicePagina from '../../components/artigo/IndicePagina.astro';
+import AjudaRapida from '../../components/artigo/AjudaRapida.astro';
+import ContinueLendo from '../../components/artigo/ContinueLendo.astro';
+import AvisoCorrecao from '../../components/artigo/AvisoCorrecao.astro';
+import IndicacaoMyFinance from '../../components/layout/IndicacaoMyFinance.astro';
+import { url } from '../../lib/url.js';
+
+const indice = [
+  { id: 'ordem', texto: 'A ordem do que pagar' },
+  { id: 'dividas', texto: 'E as dívidas?' },
+  { id: 'nao-faca', texto: 'O que evitar' },
+  { id: 'fontes', texto: 'Fontes' },
+];
+const ordem = [
+  { titulo: 'Moradia', texto: 'Aluguel ou prestação da casa vêm primeiro. Perder o lugar onde você mora custa muito mais caro do que qualquer juro de atraso.' },
+  { titulo: 'Comida e gás de cozinha', texto: 'O mercado do mês e o botijão. Corte o que der, mas não a comida da família.' },
+  { titulo: 'Luz e água', texto: 'Sem elas a casa não funciona, e a religação tem custo. Se a conta pesa, veja se você tem direito à Tarifa Social de energia.' },
+  { titulo: 'Remédios e o transporte para trabalhar', texto: 'O que mantém a saúde e a renda. Sem chegar ao trabalho, o problema do próximo mês fica maior.' },
+  { titulo: 'Dívidas', texto: 'Depois do essencial, as dívidas. Elas podem ser negociadas, e a lei protege quem não consegue pagar sem passar necessidade. Veja abaixo por onde começar.' },
+];
+const fontes = [
+  { texto: 'Lei 14.181/2021 (Lei do Superendividamento), que alterou o Código de Defesa do Consumidor', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14181.htm' },
+  { texto: 'Decreto 11.150/2022, alterado pelo Decreto 11.567/2023: mínimo existencial de R$ 600', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/d11150.htm' },
+  { texto: 'Lei 14.690/2023: juros e encargos do rotativo do cartão limitados a 100% do valor da dívida', link: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14690.htm' },
+  { texto: 'Lei 12.212/2010: Tarifa Social de Energia Elétrica', link: 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm' },
+  { texto: 'ANEEL, Resolução Normativa 1.000/2021: regras de aviso antes do corte de energia por falta de pagamento' },
+];
+---
+<Base titulo="Não fecho o mês: o que pagar primeiro" descricao="Quando o dinheiro não dá para tudo: uma ordem de prioridade para proteger a casa, a comida e o trabalho, e como lidar com as dívidas.">
+  <Trilha itens={[{ texto: 'Fechar o Mês', caminho: 'fechar-o-mes' }, { texto: 'O que pagar primeiro' }]} />
+  <CabecalhoArtigo
+    editoria="Fechar o Mês" icone="wallet" formato="Resposta rápida"
+    titulo="Não fecho o mês: o que pagar primeiro quando não dá para pagar tudo"
+    linhaFina="Faltar dinheiro não é falha de caráter. Quando a conta não fecha, a pergunta certa é: o que eu protejo primeiro?"
+    atualizado="20/12/2026" leitura={5} />
+
+  <CorpoArtigo>
+    <EmUmaFrase>pague primeiro o que mantém a casa, a comida, a saúde e o trabalho; depois negocie as dívidas, começando pelas de juros mais altos.</EmUmaFrase>
+
+    <h2 id="ordem">A ordem do que pagar</h2>
+    <PassoAPasso passos={ordem} />
+    <p>Quer ver isso com os seus números? O <a href={url('ferramentas/divisor-do-salario')}>divisor do salário</a> paga as contas nessa ordem e mostra o que fica descoberto.</p>
+
+    <Caixa tipo="lei" titulo="Bom saber sobre luz e água">
+      <ul>
+        <li>A distribuidora de energia precisa <b>avisar antes</b> de cortar a luz por falta de pagamento (ANEEL, Resolução 1.000/2021).</li>
+        <li>Famílias no CadÚnico com renda de até meio salário mínimo por pessoa podem ter <b>Tarifa Social</b> de energia. <a href={url('seus-direitos/beneficios-sociais')}>Veja como pedir</a>.</li>
+      </ul>
+    </Caixa>
+
+    <h2 id="dividas">E as dívidas?</h2>
+    <p>Primeiro, descubra tudo o que você deve, com quem e desde quando. <a href={url('dividas-e-credito/nome-negativado')}>O Registrato mostra isso de graça</a>. Com a lista na mão:</p>
+    <ul>
+      <li><b>Comece pelos juros mais altos:</b> rotativo do cartão e cheque especial são as dívidas mais caras do mercado.</li>
+      <li><b>Procure o credor antes de atrasar</b> e peça uma proposta por escrito. Compare o valor final, não só a parcela.</li>
+      <li><b>Só aceite um acordo que caiba no mês.</b> Acordo que quebra no segundo mês vira dívida nova.</li>
+    </ul>
+
+    <Caixa tipo="lei" titulo="O que a lei garante">
+      <ul>
+        <li>Quem não consegue pagar as dívidas de consumo sem comprometer o básico para viver está <b>superendividado</b> e pode pedir a repactuação de todas as dívidas de uma vez (Lei 14.181/2021).</li>
+        <li>Na renegociação, deve ser preservado o <b>mínimo existencial</b>, hoje de R$ 600 por mês (Decreto 11.150/2022).</li>
+        <li>No rotativo do cartão, juros e encargos <b>não podem passar de 100%</b> do valor da dívida (Lei 14.690/2023).</li>
+      </ul>
+    </Caixa>
+
+    <h2 id="nao-faca">O que evitar</h2>
+    <ul>
+      <li>Pegar um empréstimo novo para pagar outro sem comparar o <b>Custo Efetivo Total (CET)</b> dos dois.</li>
+      <li>Usar o cheque especial ou o rotativo como se fossem parte do salário.</li>
+      <li>Pagar quem promete "limpar o nome" mediante taxa. Consultar e negociar é gratuito.</li>
+      <li>Apostas e "renda fácil" como saída. Elas aumentam o buraco.</li>
+    </ul>
+
+    <Caixa tipo="acao" titulo="O que fazer agora">
+      <p>Escreva numa folha tudo o que entra e tudo o que sai no mês, na ordem acima. Se o essencial não cabe na renda, procure o CRAS da sua cidade. Se são as dívidas que não cabem, procure o Procon ou a Defensoria Pública e pergunte sobre a repactuação por superendividamento.</p>
+    </Caixa>
+
+    <h2 id="fontes">Fontes</h2>
+    <ListaFontes fontes={fontes} />
+    <AvisoCorrecao />
+
+    <Fragment slot="lateral">
+      <OuvirTexto />
+      <IndicePagina itens={indice} />
+      <AjudaRapida itens={['Procon', 'Defensoria Pública', 'CRAS e CadÚnico', 'consumidor.gov.br']} />
+      <IndicacaoMyFinance compacto />
+    </Fragment>
+  </CorpoArtigo>
+
+  <ContinueLendo itens={[
+    { editoria: 'Ferramentas', titulo: 'Divisor do salário', caminho: 'ferramentas/divisor-do-salario' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Nome negativado: como descobrir de graça o que você deve', caminho: 'dividas-e-credito/nome-negativado' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Superendividamento e mínimo existencial', caminho: 'dividas-e-credito/superendividamento' },
+  ]} />
+  <LinkEconomy pergunta="Por que o dinheiro rende cada vez menos?" complemento="explica a inflação e o custo de vida." />
+</Base>

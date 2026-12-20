@@ -1,0 +1,56 @@
+---
+// Ferramenta: simulador de dívidas.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import SimuladorDividas from '../../components/ferramentas/SimuladorDividas.astro';
+import PerguntasFrequentes from '../../components/ferramentas/PerguntasFrequentes.astro';
+
+const exemplo = [
+  { nome: 'Rotativo do cartão', saldo: 800, taxaMensal: 0.14, pagamento: 150 },
+  { nome: 'Cheque especial', saldo: 400, taxaMensal: 0.075, pagamento: 80 },
+  { nome: 'Crediário da loja', saldo: 600, taxaMensal: 0.05, pagamento: 100 },
+];
+const perguntas = [
+  { pergunta: 'Por que começar pela dívida de juros mais altos?', resposta: 'Porque cada real colocado nela evita o maior custo. Pagar primeiro a menor dívida pode motivar, mas costuma sair mais caro no total. O importante é não deixar nenhuma atrasar.' },
+  { pergunta: 'Onde encontro a taxa de juros da minha dívida?', resposta: 'No contrato, na fatura do cartão (campo "juros do rotativo" ou "CET") e no app do banco. Se não encontrar, peça ao credor por escrito: ele é obrigado a informar.' },
+  { pergunta: 'O simulador considera o limite de 100% do rotativo?', resposta: 'Não. Desde 2024, juros e encargos do rotativo do cartão não podem passar de 100% do valor original da dívida. Na prática, a conta real pode ficar menor do que a simulada quando a dívida é muito antiga.' },
+  { pergunta: 'Vale pegar um empréstimo para quitar tudo?', resposta: 'Só se a taxa do empréstimo for bem menor e a parcela couber no mês com folga. Compare o Custo Efetivo Total (CET) e não volte a usar o cartão ou o cheque especial depois.' },
+];
+const fontes = [
+  { texto: 'Juros compostos mensais com pagamento fixo, calculados mês a mês até a dívida zerar (limite de 50 anos).' },
+  { texto: 'Lei 14.690/2023 e Resolução CMN 5.112/2023: juros e encargos do rotativo limitados a 100% do valor da dívida', link: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14690.htm' },
+  { texto: 'Lei 14.181/2021 (Superendividamento): direito à repactuação das dívidas preservando o mínimo existencial', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14181.htm' },
+];
+---
+<Base titulo="Simulador de dívidas" descricao="Quanto tempo e quanto de juros até quitar cada dívida pagando um valor fixo por mês, e por qual dívida começar.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Simulador de dívidas' }]} />
+  <CabecalhoFerramenta icone="credit-card" titulo="Simulador de dívidas" apoio="Coloque quanto você deve, os juros ao mês e quanto consegue pagar. A conta mostra quando cada dívida acaba, quanto de juros você paga e por qual começar." />
+  <SimuladorDividas dividas={exemplo} />
+  <div class="duas">
+    <section>
+      <h2 class="titulo-secao">Como calculamos</h2>
+      <p>Todo mês, os juros entram sobre o que ainda falta pagar e o seu pagamento sai. Repetimos isso até a dívida zerar. Se o pagamento for menor que os juros do mês, a dívida cresce em vez de diminuir.</p>
+      <Caixa tipo="lei" titulo="O que a lei garante">
+        <ul>
+          <li>No rotativo do cartão, juros e encargos <b>não podem passar de 100%</b> do valor da dívida (Lei 14.690/2023).</li>
+          <li>Quem não consegue pagar as dívidas sem deixar de pagar o básico pode pedir a <b>repactuação de todas de uma vez</b>, preservando o mínimo existencial (Lei 14.181/2021).</li>
+        </ul>
+      </Caixa>
+      <Caixa tipo="alerta" titulo="Esta conta é uma estimativa">
+        <p>Multas, IOF, seguros e mudanças de taxa alteram o valor real. Use o resultado para comparar e para negociar, e peça sempre o saldo atualizado ao credor.</p>
+      </Caixa>
+    </section>
+    <PerguntasFrequentes perguntas={perguntas} />
+  </div>
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+  <LinkEconomy pergunta="Por que os juros no Brasil são tão altos?" complemento="explica a Selic e o custo do crédito." />
+</Base>
+<style>
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+  @media (max-width: 900px) { .duas { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

@@ -1,0 +1,100 @@
+---
+// Calculadora de rescisão: estimativa das verbas, da multa do FGTS e do que dá para sacar.
+import Caderno from '../ui/Caderno.astro';
+import Selo from '../ui/Selo.astro';
+import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
+import { calcularRescisao, TIPOS_RESCISAO } from '../../lib/calculos/rescisao.js';
+import { reais, numeroBr, dataBr } from '../../lib/formato.js';
+interface Props { salario: number; admissao: string; saida: string; saldoFgts: number; }
+const { salario, admissao, saida, saldoFgts } = Astro.props;
+const r: any = calcularRescisao({ salario, admissao, saida, saldoFgts, tipo: 'sem-justa-causa', avisoIndenizado: true });
+---
+<section class="app" data-rescisao>
+  <Caderno como="form" titulo="Seu contrato" icone="briefcase-business">
+    <div class="lin"><label for="rc-salario">Último salário bruto (R$)</label><input id="rc-salario" inputmode="decimal" value={numeroBr(salario)} /></div>
+    <div class="lin"><label for="rc-admissao">Data de admissão</label><input id="rc-admissao" type="date" value={admissao} /></div>
+    <div class="lin"><label for="rc-saida">Último dia de trabalho</label><input id="rc-saida" type="date" value={saida} /></div>
+    <div class="lin"><label for="rc-tipo">Como foi a saída</label>
+      <select id="rc-tipo">{Object.entries(TIPOS_RESCISAO).map(([v, t]) => <option value={v}>{t.rotulo}</option>)}</select>
+    </div>
+    <label class="chk" data-so-aviso><input id="rc-aviso" type="checkbox" checked /> A empresa pagou o aviso prévio em vez de pedir para trabalhar</label>
+    <label class="chk"><input id="rc-vencidas" type="checkbox" /> Tenho um período de férias vencido, que não tirei</label>
+    <div class="lin"><label for="rc-fgts">Saldo do FGTS deste emprego (R$)</label><input id="rc-fgts" inputmode="decimal" value={numeroBr(saldoFgts)} /></div>
+    <p class="nota">O saldo do FGTS aparece no app FGTS da Caixa. Valores do exemplo são ilustrativos.</p>
+  </Caderno>
+
+  <div class="resultado" aria-live="polite">
+    <Caderno titulo="Estimativa da rescisão" icone="receipt">
+      <div data-saida="verbas">{r.verbas.map((v: any) => <div class="lin"><span>{v.rotulo} <small>{v.detalhe}</small></span><b>{reais(v.valor)}</b></div>)}</div>
+      <div class="total"><span>Total bruto</span><b data-saida="total">{reais(r.totalVerbas)}</b></div>
+      <p class="nota">Valores antes do INSS e do Imposto de Renda, que podem ser descontados do saldo de salário, do aviso e do 13º.</p>
+    </Caderno>
+    <div class="fgts">
+      <div><small>Multa do FGTS</small><b data-saida="multa">{reais(r.multaFgts)}</b></div>
+      <div><small>Pode sacar do FGTS</small><b data-saida="saque">{reais(r.saqueFgts)}</b></div>
+    </div>
+    <ul class="direitos">
+      <li><span data-saida="seguro-sim" hidden={!r.seguroDesemprego}><Selo tom="ok">Pode pedir o seguro-desemprego</Selo></span><span data-saida="seguro-nao" hidden={r.seguroDesemprego}><Selo tom="neutro" icone="circle-x">Sem seguro-desemprego neste tipo de saída</Selo></span></li>
+      <li><Icone nome="calendar-days" tamanho={16} /> A empresa tem até <b data-saida="prazo">{dataBr(r.prazoPagamento)}</b> para pagar (10 dias após o fim do contrato).</li>
+    </ul>
+    <p class="erro" data-saida="erro" hidden>Confira as datas: o último dia de trabalho precisa ser depois da admissão.</p>
+    <div class="acoes">
+      <a class="bt" href={url('seus-direitos/fui-demitido')}><Icone nome="list-checks" tamanho={16} /> Checklist da demissão</a>
+      <a class="bt" href={url('seus-direitos/holerite')}><Icone nome="receipt" tamanho={16} /> Entender o holerite</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { calcularRescisao } from '../../lib/calculos/rescisao.js';
+  import { lerValor, reais, dataBr } from '../../lib/formato.js';
+
+  const raiz = document.querySelector('[data-rescisao]');
+  if (raiz) {
+    const campo = (id) => raiz.querySelector(`#${id}`);
+    const saida = (n) => raiz.querySelector(`[data-saida="${n}"]`);
+    const atualizar = () => {
+      const tipo = campo('rc-tipo').value;
+      raiz.querySelector('[data-so-aviso]').hidden = !(tipo === 'sem-justa-causa' || tipo === 'acordo');
+      const r = calcularRescisao({
+        salario: lerValor(campo('rc-salario').value),
+        admissao: campo('rc-admissao').value,
+        saida: campo('rc-saida').value,
+        tipo,
+        avisoIndenizado: campo('rc-aviso').checked,
+        feriasVencidas: campo('rc-vencidas').checked,
+        saldoFgts: lerValor(campo('rc-fgts').value),
+      });
+      saida('erro').hidden = r.valido;
+      if (!r.valido) return;
+      saida('verbas').innerHTML = r.verbas.map((v) => `<div class="lin"><span>${v.rotulo} <small>${v.detalhe}</small></span><b>${reais(v.valor)}</b></div>`).join('');
+      saida('total').textContent = reais(r.totalVerbas);
+      saida('multa').textContent = reais(r.multaFgts);
+      saida('saque').textContent = reais(r.saqueFgts);
+      saida('prazo').textContent = dataBr(r.prazoPagamento);
+      saida('seguro-sim').hidden = !r.seguroDesemprego;
+      saida('seguro-nao').hidden = r.seguroDesemprego;
+    };
+    raiz.addEventListener('input', atualizar);
+    raiz.addEventListener('change', atualizar);
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .app :global(.lin small) { color: var(--suave); font-size: 12px; display: block; line-height: 1.2; }
+  input[type="date"], select { font: 500 15px var(--sans); border: 0; border-bottom: var(--borda); background: transparent; padding: 2px 0; color: var(--tinta); max-width: 190px; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; min-height: 36px; font-size: 15px; padding-top: 6px; }
+  .chk[hidden] { display: none; }
+  .chk input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--destaque); flex: none; }
+  .fgts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 14px; }
+  .fgts div { border: var(--borda); border-radius: var(--raio); background: var(--alto); padding: 12px 14px; display: flex; flex-direction: column; }
+  .fgts small { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); font-weight: 600; }
+  .fgts b { font: 500 22px var(--mono); color: var(--destaque); }
+  .direitos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+  .direitos li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .erro { color: var(--alta); font-weight: 600; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>

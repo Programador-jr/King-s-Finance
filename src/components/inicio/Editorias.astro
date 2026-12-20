@@ -1,11 +1,12 @@
 ---
 // As sete editorias da King's Finance.
 import Icone from '../ui/Icone.astro';
-import { editorias } from '../../data/inicio.js';
+import { url } from '../../lib/url.js';
+import { editorias } from '../../data/conteudos.js';
 ---
 <h2 class="titulo-secao" id="editorias">Editorias</h2>
 <ul class="editorias">
-  {editorias.map((e) => <li><a href="#"><Icone nome={e.icone as any} />{e.nome}</a></li>)}
+  {editorias.map((e) => <li><a href={url(e.slug)}><Icone nome={e.icone as any} />{e.nome}</a></li>)}
 </ul>
 <style>
   .editorias { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }

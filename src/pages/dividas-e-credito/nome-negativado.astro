@@ -15,6 +15,7 @@ import IndicePagina from '../../components/artigo/IndicePagina.astro';
 import AjudaRapida from '../../components/artigo/AjudaRapida.astro';
 import ContinueLendo from '../../components/artigo/ContinueLendo.astro';
 import AvisoCorrecao from '../../components/artigo/AvisoCorrecao.astro';
+import { url } from '../../lib/url.js';
 
 const indice = [
   { id: 'onde', texto: 'Onde cada dívida aparece' },
@@ -24,9 +25,9 @@ const indice = [
 ];
 const passos = [
   { titulo: 'Tenha uma conta gov.br prata ou ouro', texto: 'É a mesma conta usada no Meu INSS e na Carteira de Trabalho Digital. Se a sua for bronze, dá para subir de nível pelo app gov.br.' },
-  { titulo: 'Entre no Registrato pelo site do Banco Central', texto: 'Procure por "Registrato" no site oficial do Banco Central (bcb.gov.br). Desconfie de links recebidos por mensagem.', imagem: 'tela de entrada do Registrato' },
+  { titulo: 'Entre no Registrato pelo site do Banco Central', texto: 'Procure por "Registrato" no site oficial do Banco Central (bcb.gov.br). Desconfie de links recebidos por mensagem.', imagem: 'tela de entrada do Registrato', imagemSrc: 'imagens/registrato-tela.svg' },
   { titulo: 'Peça o relatório de Empréstimos e Financiamentos', texto: 'Ele lista, por instituição, quanto você deve, o que está em dia e o que está atrasado.' },
-  { titulo: 'Anote: quem cobra, quanto e desde quando', texto: 'Use uma folha de papel ou a folha de dívidas para imprimir (em breve). Essa lista é o ponto de partida de qualquer renegociação.' },
+  { titulo: 'Anote: quem cobra, quanto e desde quando', texto: 'Use uma folha de papel ou a <a href="' + url('ferramentas/planilha-do-mes') + '">folha de dívidas para imprimir</a>. Essa lista é o ponto de partida de qualquer renegociação.' },
 ];
 const fontes = [
   { texto: 'Banco Central do Brasil — Registrato (consultado em 18/12/2026)', link: 'https://www.bcb.gov.br/cidadaniafinanceira/registrato' },
@@ -35,7 +36,7 @@ const fontes = [
 ];
 ---
 <Base titulo="Nome negativado: como descobrir de graça o que você deve" descricao="Veja, sem pagar nada, quais dívidas estão no seu nome, com quem e desde quando: Registrato do Banco Central e birôs de crédito.">
-  <Trilha itens={[{ texto: 'Dívidas e Crédito' }, { texto: 'Nome negativado' }]} />
+  <Trilha itens={[{ texto: 'Dívidas e Crédito', caminho: 'dividas-e-credito' }, { texto: 'Nome negativado' }]} />
   <CabecalhoArtigo
     editoria="Dívidas e Crédito" icone="credit-card" formato="Passo a passo"
     titulo="Nome negativado: como descobrir de graça o que você deve e para quem"
@@ -86,8 +87,8 @@ const fontes = [
   </CorpoArtigo>
 
   <ContinueLendo itens={[
-    { editoria: 'Dívidas e Crédito', titulo: 'Rotativo do cartão: por que é a dívida mais cara' },
-    { editoria: 'Dívidas e Crédito', titulo: 'Desenrola: quem pode participar e cuidados' },
+    { editoria: 'Fechar o Mês', titulo: 'Não fecho o mês: o que pagar primeiro', caminho: 'fechar-o-mes/o-que-pagar-primeiro' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Rotativo do cartão: por que é a dívida mais cara', caminho: 'dividas-e-credito/rotativo-do-cartao' },
     { editoria: 'Cabe no meu bolso?', titulo: 'A geladeira quebrou. Dá para comprar em 12 vezes?', caminho: 'cabe-no-meu-bolso/geladeira-12-vezes' },
   ]} />
   <LinkEconomy pergunta="Por que os juros estão tão altos?" complemento="explica a Selic." />

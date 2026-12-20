@@ -1,0 +1,53 @@
+---
+// Layout comum aos artigos: trilha, cabeçalho, coluna lateral, fontes, aviso de correção e "Continue lendo".
+// O texto do artigo entra no slot. O índice ganha "Fontes" no fim automaticamente.
+import Base from './Base.astro';
+import Trilha from '../components/layout/Trilha.astro';
+import LinkEconomy from '../components/layout/LinkEconomy.astro';
+import IndicacaoMyFinance from '../components/layout/IndicacaoMyFinance.astro';
+import ListaFontes from '../components/ui/ListaFontes.astro';
+import CabecalhoArtigo from '../components/artigo/CabecalhoArtigo.astro';
+import CorpoArtigo from '../components/artigo/CorpoArtigo.astro';
+import OuvirTexto from '../components/artigo/OuvirTexto.astro';
+import IndicePagina from '../components/artigo/IndicePagina.astro';
+import AjudaRapida from '../components/artigo/AjudaRapida.astro';
+import ContinueLendo from '../components/artigo/ContinueLendo.astro';
+import AvisoCorrecao from '../components/artigo/AvisoCorrecao.astro';
+import { editoriaPorSlug } from '../data/conteudos.js';
+
+interface Props {
+  titulo: string; descricao: string; editoria: string; formato: string; icone: string;
+  tituloLongo: string; linhaFina: string; leitura: number; atualizado?: string; trilha: string;
+  indice: { id: string; texto: string }[]; ajuda: string[]; fontes: { texto: string; link?: string }[];
+  continuar: { editoria: string; titulo: string; caminho?: string }[];
+  economy?: { pergunta: string; complemento: string }; myfinance?: boolean;
+}
+const p = Astro.props;
+const editoria = editoriaPorSlug[p.editoria];
+---
+<Base titulo={p.titulo} descricao={p.descricao}>
+  <Trilha itens={[{ texto: editoria.nome, caminho: editoria.slug }, { texto: p.trilha }]} />
+  <CabecalhoArtigo editoria={editoria.nome} icone={p.icone} formato={p.formato} titulo={p.tituloLongo} linhaFina={p.linhaFina} atualizado={p.atualizado ?? '20/12/2026'} leitura={p.leitura} />
+
+  <CorpoArtigo>
+    <slot />
+    <h2 id="fontes">Fontes</h2>
+    <ListaFontes fontes={p.fontes} />
+    <AvisoCorrecao />
+
+    <Fragment slot="lateral">
+      <OuvirTexto />
+      <IndicePagina itens={[...p.indice, { id: 'fontes', texto: 'Fontes' }]} />
+      <AjudaRapida itens={p.ajuda} />
+      {p.myfinance && <div class="so-largo"><IndicacaoMyFinance compacto /></div>}
+    </Fragment>
+  </CorpoArtigo>
+
+  {p.myfinance && <div class="so-estreito"><IndicacaoMyFinance /></div>}
+  <ContinueLendo itens={p.continuar} />
+  {p.economy && <LinkEconomy pergunta={p.economy.pergunta} complemento={p.economy.complemento} />}
+</Base>
+<style>
+  .so-estreito { display: none; }
+  @media (max-width: 900px) { .so-largo { display: none; } .so-estreito { display: block; } }
+</style>

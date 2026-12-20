@@ -1,0 +1,28 @@
+---
+// Índice da série "Cabe no meu bolso?".
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import CabecalhoSecao from '../../components/layout/CabecalhoSecao.astro';
+import ListaConteudos from '../../components/ui/ListaConteudos.astro';
+import Selo from '../../components/ui/Selo.astro';
+import Selos from '../../components/ui/Selos.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { doTipo } from '../../data/conteudos.js';
+---
+<Base titulo="Cabe no meu bolso?" descricao="Situações reais, com a conta feita a partir do salário líquido: o que cabe, o que não cabe e quais caminhos existem.">
+  <Trilha itens={[{ texto: 'Cabe no meu bolso?' }]} />
+  <CabecalhoSecao rotulo="Série" icone="wallet" titulo="Cabe no meu bolso?" apoio="Cada edição pega uma decisão concreta e faz a conta a partir do salário líquido, com as regras do ano e fonte para cada número.">
+    <Selos><Selo tom="ok">Cabe</Selo><Selo tom="aperto">Cabe com aperto</Selo><Selo tom="nao">Não cabe</Selo></Selos>
+  </CabecalhoSecao>
+
+  <h2 class="titulo-secao">Edições</h2>
+  <ListaConteudos itens={doTipo('cabe')} />
+
+  <Caixa tipo="padrao" titulo="Como lemos o veredito">
+    <ul>
+      <li><b>Cabe:</b> depois da compra ainda sobra pelo menos 5% do que entra no mês.</li>
+      <li><b>Cabe com aperto:</b> sobra alguma coisa, mas menos de 5%. Qualquer imprevisto desequilibra o mês.</li>
+      <li><b>Não cabe:</b> a conta fica negativa. A compra aumenta o buraco do mês.</li>
+    </ul>
+  </Caixa>
+</Base>

@@ -1,0 +1,69 @@
+---
+// Artigo: superendividamento e mínimo existencial.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+
+const passos = [
+  { titulo: 'Faça a lista de todas as dívidas', texto: 'Com quem, quanto, a parcela e os juros. O <a href="' + url('dividas-e-credito/nome-negativado') + '">Registrato do Banco Central</a> mostra empréstimos e cartões de graça.' },
+  { titulo: 'Junte os comprovantes de renda e de gastos', texto: 'Holerite ou extrato do benefício, contas de aluguel, luz, água, remédios e escola. Isso mostra quanto você precisa para viver.' },
+  { titulo: 'Procure o Procon ou a Defensoria Pública', texto: 'Peça a <b>repactuação por superendividamento</b>. Muitos Procons e tribunais têm núcleos próprios para isso, alguns com atendimento on-line.' },
+  { titulo: 'Participe da audiência de conciliação', texto: 'Todos os credores são chamados ao mesmo tempo. Você apresenta um plano de pagamento de até 5 anos, preservando o mínimo para viver.' },
+  { titulo: 'Se não houver acordo, o juiz decide', texto: 'O processo pode virar um plano judicial compulsório, com prazo de pagamento definido pela Justiça.' },
+];
+const entra: [string, string][] = [
+  ['Entra', 'Cartão de crédito, cheque especial, empréstimo pessoal, consignado, crediário, contas de consumo em atraso'],
+  ['Não entra', 'Financiamento imobiliário, crédito rural, dívidas com garantia real, pensão alimentícia, impostos e dívidas feitas de má-fé'],
+];
+---
+<Artigo
+  titulo="Superendividamento e mínimo existencial" descricao="O que é superendividamento, quais dívidas entram, o mínimo existencial de R$ 600 e como pedir a renegociação de todas as dívidas de uma vez."
+  editoria="dividas-e-credito" formato="Guia" icone="scale" trilha="Superendividamento"
+  tituloLongo="Superendividamento e mínimo existencial: como renegociar todas as dívidas de uma vez"
+  linhaFina="Quando as parcelas comem o dinheiro da comida e do aluguel, a lei permite juntar os credores numa só negociação. Veja quem tem direito e por onde começar."
+  leitura={6}
+  indice={[{ id: 'o-que-e', texto: 'O que é' }, { id: 'quais', texto: 'Quais dívidas entram' }, { id: 'minimo', texto: 'Mínimo existencial' }, { id: 'como-pedir', texto: 'Como pedir' }]}
+  ajuda={['Procon', 'Defensoria Pública', 'Núcleos de superendividamento dos tribunais', 'consumidor.gov.br']}
+  fontes={[
+    { texto: 'Lei 14.181/2021 (Lei do Superendividamento), que incluiu os arts. 54-A a 54-G e 104-A a 104-C no Código de Defesa do Consumidor', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14181.htm' },
+    { texto: 'Decreto 11.150/2022, alterado pelo Decreto 11.567/2023: mínimo existencial de R$ 600 por mês', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/d11150.htm' },
+    { texto: 'CDC, art. 104-A: plano de pagamento de até 5 anos na repactuação' },
+  ]}
+  continuar={[
+    { editoria: 'Ferramentas', titulo: 'Simulador de dívidas', caminho: 'ferramentas/simulador-de-dividas' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Rotativo do cartão: por que é a dívida mais cara', caminho: 'dividas-e-credito/rotativo-do-cartao' },
+    { editoria: 'Fechar o Mês', titulo: 'O que pagar primeiro quando não dá para pagar tudo', caminho: 'fechar-o-mes/o-que-pagar-primeiro' },
+  ]}
+  economy={{ pergunta: 'Por que tantas famílias estão endividadas?', complemento: 'explica o crédito caro e a renda apertada.' }}>
+
+  <EmUmaFrase>se você não consegue pagar as dívidas de consumo sem deixar de comer, morar ou se cuidar, está superendividado e pode pedir, no Procon ou na Defensoria, uma renegociação com todos os credores de uma vez.</EmUmaFrase>
+
+  <h2 id="o-que-e">O que é superendividamento</h2>
+  <p>Pela lei, é a situação de quem, <b>de boa-fé</b>, não consegue pagar todas as dívidas de consumo sem comprometer o mínimo necessário para viver. Não é preciso estar com o nome negativado nem com todas as contas atrasadas.</p>
+  <p>Ter dívidas não é crime nem vergonha. A lei existe justamente porque o crédito fácil e caro empurra muitas famílias para esse buraco.</p>
+
+  <h2 id="quais">Quais dívidas entram</h2>
+  <TabelaOnde cabecalho={['', 'Dívidas']} linhas={entra} />
+
+  <h2 id="minimo">O mínimo existencial</h2>
+  <p>É a parte da renda que não pode ser tomada pelas parcelas. Hoje, o decreto fixa esse valor em <b>R$ 600 por mês</b>. Defensorias e juízes têm discutido se esse valor é suficiente e, em vários casos, consideram os gastos reais da família.</p>
+  <Caixa tipo="lei" titulo="O que a lei garante">
+    <ul>
+      <li>Renegociação de todas as dívidas de consumo numa só conciliação, com plano de até <b>5 anos</b>.</li>
+      <li>O credor que não comparece à audiência sem justificativa pode ter a cobrança suspensa e entrar no plano mesmo assim.</li>
+      <li>Antes de emprestar, o banco deve informar o custo total e avaliar se você consegue pagar (crédito responsável).</li>
+    </ul>
+  </Caixa>
+
+  <h2 id="como-pedir">Como pedir</h2>
+  <PassoAPasso passos={passos} />
+  <Caixa tipo="alerta" titulo="Cuidado">
+    <p>Desconfie de empresas que cobram para "limpar o nome" ou "entrar com a ação do superendividamento". O atendimento no Procon e na Defensoria é gratuito.</p>
+  </Caixa>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Some todas as parcelas do mês e compare com a sua renda menos o essencial. Se não sobra o suficiente para viver, ligue para o Procon da sua cidade e pergunte pelo atendimento de superendividamento.</p>
+  </Caixa>
+</Artigo>

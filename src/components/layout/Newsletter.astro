@@ -1,20 +1,52 @@
 ---
 // Inscrição na King's Newsletter.
-// O envio ainda não está ligado: falta definir com a King's Newsletter a rota de inscrição.
+// O envio ainda não está ligado a um serviço de inscrição: falta definir a rota com a King's Newsletter.
+// Até lá, o formulário valida o e-mail e explica ao leitor como acompanhar, sem guardar nada.
 ---
 <section class="news" aria-labelledby="news-titulo">
   <h2 id="news-titulo">Receba a King's Newsletter</h2>
-  <form onsubmit="return false">
+  <form data-newsletter novalidate>
     <label class="sr-only" for="news-email">Seu e-mail</label>
-    <input id="news-email" type="email" autocomplete="email" placeholder="seu@email.com" required />
+    <input id="news-email" name="email" type="email" autocomplete="email" placeholder="seu@email.com" required />
     <button type="submit">Inscrever</button>
   </form>
+  <p class="news__retorno" data-newsletter-retorno role="status" aria-live="polite" hidden></p>
 </section>
 
+<script>
+  const form = document.querySelector('[data-newsletter]');
+  const retorno = document.querySelector('[data-newsletter-retorno]');
+  if (form && retorno) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const campo = form.querySelector('input');
+      retorno.hidden = false;
+      if (!campo.checkValidity() || !campo.value.trim()) {
+        retorno.textContent = 'Confira o e-mail: ele precisa ter o formato nome@provedor.com.';
+        campo.focus();
+        return;
+      }
+      retorno.innerHTML = 'As inscrições por aqui abrem em breve e nada foi guardado. Enquanto isso, acompanhe a família King\'s em <a href="https://kingsnewsletter.com">kingsnewsletter.com</a>.';
+      form.reset();
+    });
+  }
+</script>
+
 <style>
-  .news { margin: 44px 0 0; background: var(--destaque); color: #fff; border-radius: var(--raio); padding: 26px; display: flex; justify-content: space-between; gap: 18px; align-items: center; flex-wrap: wrap; }
-  h2 { font-family: var(--display); font-size: 24px; margin: 0; }
-  form { display: flex; gap: 8px; flex: 1; max-width: 400px; min-width: 0; }
-  input { border: 0; border-radius: var(--raio); padding: 11px 14px; font: inherit; flex: 1; min-width: 0; }
-  button { border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: var(--raio); padding: 0 16px; font: 600 15px var(--sans); cursor: pointer; }
+  .news { margin: 44px 0 0; background: var(--destaque); color: #fff; border-radius: var(--raio); padding: 26px; display: flex; justify-content: space-between; gap: 16px 24px; align-items: center; flex-wrap: wrap; }
+  h2 { font-family: var(--display); font-size: clamp(20px, 3vw, 24px); line-height: 1.2; margin: 0; }
+  form { display: flex; gap: 8px; flex: 1 1 300px; max-width: 420px; width: 100%; }
+  input { border: 0; border-radius: var(--raio); padding: 11px 14px; font: inherit; flex: 1 1 180px; min-width: 0; width: 100%; }
+  button { border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: var(--raio); padding: 10px 18px; font: 600 15px var(--sans); cursor: pointer; white-space: nowrap; flex: none; }
+  button:hover { background: #fff; color: var(--destaque); }
+  .news__retorno { flex-basis: 100%; margin: 0; font-size: 15px; }
+  .news__retorno :global(a) { color: #fff; text-decoration: underline; font-weight: 600; }
+  @media (max-width: 640px) {
+    .news { padding: 20px; gap: 14px; }
+    form { flex: 1 1 100%; max-width: none; }
+  }
+  @media (max-width: 420px) {
+    form { flex-direction: column; }
+    button { width: 100%; }
+  }
 </style>

@@ -1,0 +1,181 @@
+---
+// Calculadora de férias CLT: recibo das férias, verificação do período aquisitivo (12 meses),
+// datas de pagamento e retorno, impacto nos salários seguintes e aviso de fechamento da folha.
+import Caderno from '../ui/Caderno.astro';
+import Selo from '../ui/Selo.astro';
+import { planejarFerias } from '../../lib/calculos/decimo-ferias.js';
+import { reais, numeroBr } from '../../lib/formato.js';
+interface Props { salario: number; regras: any; }
+const { salario, regras } = Astro.props;
+const inicioInicial = '2027-01-05';
+const p = planejarFerias({
+  salario,
+  mediaAdicionais: 0,
+  mesesTrabalho: 12,
+  dias: 30,
+  venderDias: 0,
+  adiantarDecimo: false,
+  dataInicio: inicioInicial,
+  diaFechamento: 0,
+  regras,
+});
+const m1 = p.cronograma?.mesesImpactados[0];
+const m2 = p.cronograma?.mesesImpactados[1];
+---
+<section class="app" data-calc-ferias data-regras={JSON.stringify(regras)}>
+  <Caderno como="form" titulo="Seus dados" icone="sun" class="entrada">
+    <div class="lin"><label for="fer-salario">Último salário bruto (R$)</label><input id="fer-salario" inputmode="decimal" value={numeroBr(salario)} /></div>
+    <div class="lin"><label for="fer-adicionais">Média de extras/adicionais (R$)</label><input id="fer-adicionais" inputmode="decimal" value="0" /></div>
+    <div class="lin"><label for="fer-meses">Tempo de empresa (meses)</label><input id="fer-meses" inputmode="numeric" value="12" /></div>
+    <div class="lin"><label for="fer-inicio">Início das férias</label><input id="fer-inicio" type="date" value={inicioInicial} /></div>
+    <div class="lin"><label for="fer-dias">Dias de descanso (5 a 30)</label><input id="fer-dias" inputmode="numeric" value="30" /></div>
+    <div class="lin"><label for="fer-vender">Vender dias (abono, até 10)</label><input id="fer-vender" inputmode="numeric" value="0" /></div>
+    <div class="lin"><label for="fer-fechamento">Fechamento da folha (dia, opcional)</label><input id="fer-fechamento" inputmode="numeric" placeholder="Ex.: 25" /></div>
+    <div class="lin"><label><input id="fer-13" type="checkbox" /> Adiantar 1ª parcela do 13º</label></div>
+    <p class="nota">Se vender dias, o descanso + dias vendidos não pode passar de 30 (CLT, art. 143).</p>
+  </Caderno>
+
+  <div class="resultados" aria-live="polite">
+    <Caderno titulo="Recibo das férias" icone="receipt">
+      <p class="aviso-bloco" data-saida="periodo-aviso" hidden={p.periodoCompleto}>
+        <Selo tom="aperto">Menos de 12 meses</Selo>
+        <span data-saida="periodo-texto"></span>
+      </p>
+      <div class="lin"><span>Férias (<span data-saida="dias">{p.dias}</span> dias)</span><b data-saida="ferias">{reais(p.ferias)}</b></div>
+      <div class="lin"><span>1/3 constitucional (dinheiro extra)</span><b data-saida="terco">{reais(p.terco)}</b></div>
+      <div class="lin" data-linha="abono" hidden={!p.vendidos}><span>Abono pecuniário (<span data-saida="vendidos">{p.vendidos}</span> dias)</span><b data-saida="abono">{reais(p.abono)}</b></div>
+      <div class="lin" data-linha="terco-abono" hidden={!p.vendidos}><span>1/3 sobre o abono (sem INSS)</span><b data-saida="terco-abono">{reais(p.tercoAbono)}</b></div>
+      <div class="lin" data-linha="decimo" hidden={!p.adiantamento13}><span>Adiantamento da 1ª parcela do 13º</span><b data-saida="decimo">{reais(p.adiantamento13)}</b></div>
+      <div class="lin lin--menos"><span>INSS (tabela {regras.ano})</span><b data-saida="inss">- {reais(p.inss)}</b></div>
+      <div class="total"><span>Total líquido das férias</span><b data-saida="liquido">{reais(p.liquido)}</b></div>
+      <p class="aviso-bloco" data-saida="ir" hidden={p.irCalculado}><Selo tom="aperto">Pode ter Imposto de Renda</Selo> Acima de R$ 5 mil na base de cálculo (férias + 1/3), o IR não entra nesta conta.</p>
+      <p class="nota" data-saida="prazo-pgto">
+        {p.cronograma
+          ? `Cai na conta até ${p.cronograma.dataPagamentoBr} (2 dias antes de começar — CLT, art. 145).`
+          : 'O pagamento deve cair até 2 dias antes do início das férias (CLT, art. 145).'}
+      </p>
+    </Caderno>
+
+    <div data-bloco-cronograma hidden={!p.cronograma}>
+      <Caderno titulo="Como fica nos próximos meses" icone="calendar-days">
+        <div class="lin"><span>Descanso</span><b data-saida="periodo-datas">{p.cronograma ? `${p.cronograma.dataInicioBr} a ${p.cronograma.dataFimBr}` : ''}</b></div>
+        <div class="lin"><span>Volta ao trabalho</span><b data-saida="retorno">{p.cronograma?.dataRetornoBr ?? ''}</b></div>
+        <div class="lin" data-linha="mes1">
+          <span>Salário referente a <span data-saida="m1-nome">{m1?.rotulo ?? ''}</span> (<span data-saida="m1-dias">{m1?.diasTrabalhados ?? 0}</span> dias trab.)</span>
+          <b data-saida="m1-saldo">{m1 ? reais(m1.saldoBruto) : ''}</b>
+        </div>
+        <div class="lin" data-linha="mes2" hidden={!m2}>
+          <span>Salário referente a <span data-saida="m2-nome">{m2?.rotulo ?? ''}</span> (<span data-saida="m2-dias">{m2?.diasTrabalhados ?? 0}</span> dias trab.)</span>
+          <b data-saida="m2-saldo">{m2 ? reais(m2.saldoBruto) : ''}</b>
+        </div>
+        <p class="nota" data-saida="explica-dois-meses">
+          {p.cronograma?.inicioPertoDoPagamento && p.salarioMesAnteriorLiquido !== null
+            ? `Por que parece "2 salários": como você sai no começo do mês, o recibo das férias (${reais(p.liquido)}) cai perto do salário do mês anterior (cerca de ${reais(p.salarioMesAnteriorLiquido)}). Mas o salário dos dias de férias é adiantado — por isso o próximo holerite vem menor.`
+            : 'Os valores de salário acima são estimativas brutas proporcionais aos dias trabalhados em cada mês (antes de descontos). O dinheiro extra de verdade das férias é o 1/3 constitucional.'}
+        </p>
+        <p class="nota" data-saida="nota-fechamento" hidden={!p.diaFechamento}></p>
+      </Caderno>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { planejarFerias } from '../../lib/calculos/decimo-ferias.js';
+  import { lerValor, reais } from '../../lib/formato.js';
+
+  const raiz = document.querySelector('[data-calc-ferias]');
+  if (raiz) {
+    const regras = JSON.parse(raiz.dataset.regras);
+    const num = (id) => lerValor(raiz.querySelector(`#${id}`).value);
+    const saida = (n) => raiz.querySelector(`[data-saida="${n}"]`);
+    const linha = (n) => raiz.querySelector(`[data-linha="${n}"]`);
+    const blocoCrono = raiz.querySelector('[data-bloco-cronograma]');
+
+    const atualizar = () => {
+      const p = planejarFerias({
+        salario: num('fer-salario'),
+        mediaAdicionais: num('fer-adicionais'),
+        mesesTrabalho: num('fer-meses'),
+        dias: num('fer-dias'),
+        venderDias: num('fer-vender'),
+        adiantarDecimo: raiz.querySelector('#fer-13').checked,
+        dataInicio: raiz.querySelector('#fer-inicio').value,
+        diaFechamento: num('fer-fechamento'),
+        regras,
+      });
+
+      saida('periodo-aviso').hidden = p.periodoCompleto;
+      if (!p.periodoCompleto) {
+        const pluralMes = p.mesesFaltando === 1 ? 'mês' : 'meses';
+        saida('periodo-texto').textContent = `Falta ${p.mesesFaltando} ${pluralMes} para completar 12 meses. Na CLT, férias individuais exigem 12 meses completos (antes disso, só férias coletivas: cerca de ${p.diasProporcionais} dias proporcionais). A conta abaixo simula o período escolhido.`;
+      }
+
+      saida('dias').textContent = p.dias;
+      saida('ferias').textContent = reais(p.ferias);
+      saida('terco').textContent = reais(p.terco);
+      saida('vendidos').textContent = p.vendidos;
+      saida('abono').textContent = reais(p.abono);
+      saida('terco-abono').textContent = reais(p.tercoAbono);
+      linha('abono').hidden = !p.vendidos;
+      linha('terco-abono').hidden = !p.vendidos;
+      saida('decimo').textContent = reais(p.adiantamento13);
+      linha('decimo').hidden = !p.adiantamento13;
+      saida('inss').textContent = `- ${reais(p.inss)}`;
+      saida('liquido').textContent = reais(p.liquido);
+      saida('ir').hidden = p.irCalculado;
+
+      if (p.cronograma) {
+        blocoCrono.hidden = false;
+        saida('prazo-pgto').textContent = `Cai na conta até ${p.cronograma.dataPagamentoBr} (2 dias antes de começar — CLT, art. 145).`;
+        saida('periodo-datas').textContent = `${p.cronograma.dataInicioBr} a ${p.cronograma.dataFimBr}`;
+        saida('retorno').textContent = p.cronograma.dataRetornoBr;
+
+        const [m1, m2] = p.cronograma.mesesImpactados;
+        saida('m1-nome').textContent = m1.rotulo;
+        saida('m1-dias').textContent = m1.diasTrabalhados;
+        saida('m1-saldo').textContent = m1.diasTrabalhados === 0 ? 'R$ 0,00' : `${reais(m1.saldoBruto)} (bruto)`;
+
+        if (m2) {
+          linha('mes2').hidden = false;
+          saida('m2-nome').textContent = m2.rotulo;
+          saida('m2-dias').textContent = m2.diasTrabalhados;
+          saida('m2-saldo').textContent = m2.diasTrabalhados === 0 ? 'R$ 0,00' : `${reais(m2.saldoBruto)} (bruto)`;
+        } else {
+          linha('mes2').hidden = true;
+        }
+
+        if (p.cronograma.inicioPertoDoPagamento && p.salarioMesAnteriorLiquido !== null) {
+          saida('explica-dois-meses').textContent = `Por que parece "2 salários": como você sai no começo do mês, o recibo das férias (${reais(p.liquido)}) cai perto do salário do mês anterior (cerca de ${reais(p.salarioMesAnteriorLiquido)}). Mas o salário dos dias de férias é adiantado — por isso o próximo holerite vem menor.`;
+        } else {
+          saida('explica-dois-meses').textContent = 'Os valores de salário acima são estimativas brutas proporcionais aos dias trabalhados em cada mês (antes de descontos). O dinheiro extra de verdade das férias é o 1/3 constitucional.';
+        }
+
+        const notaFech = saida('nota-fechamento');
+        if (p.diaFechamento) {
+          notaFech.hidden = false;
+          notaFech.textContent = p.cronograma.inicioAposFechamento
+            ? `Fechamento da folha no dia ${p.diaFechamento}: como as férias começam depois do fechamento, horas extras, adicionais ou ajustes de ponto feitos após o dia ${p.diaFechamento} costumam ser acertados só na folha do mês seguinte.`
+            : `Fechamento da folha no dia ${p.diaFechamento}: extras, faltas e adicionais lançados depois do dia ${p.diaFechamento} costumam entrar só no holerite seguinte.`;
+        } else {
+          notaFech.hidden = true;
+        }
+      } else {
+        blocoCrono.hidden = true;
+        saida('prazo-pgto').textContent = 'O pagamento deve cair até 2 dias antes do início das férias (CLT, art. 145).';
+      }
+    };
+
+    raiz.addEventListener('input', atualizar);
+    raiz.addEventListener('change', atualizar);
+    atualizar();
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+  .resultados { display: grid; gap: 20px; }
+  .app :global(.lin input[type="date"]) { width: 152px; text-align: right; font: 500 15px var(--mono); border: 0; border-bottom: var(--borda); background: transparent; padding: 2px 0; color: var(--tinta); }
+  .app :global(.lin[hidden]), .app :global([hidden]) { display: none; }
+  .aviso-bloco { font-size: 13px; margin: 0 0 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>

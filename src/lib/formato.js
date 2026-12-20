@@ -19,3 +19,16 @@ export function lerValor(texto) {
 /** 0.075 -> "7,5%" */
 export const percentual = (fracao) =>
   `${(fracao * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+
+/** 14 -> "1 ano e 2 meses"; 1 -> "1 mês" */
+export function duracao(meses) {
+  if (meses == null) return 'não termina';
+  const anos = Math.floor(meses / 12);
+  const resto = meses % 12;
+  const a = anos ? `${anos} ${anos === 1 ? 'ano' : 'anos'}` : '';
+  const m = resto ? `${resto} ${resto === 1 ? 'mês' : 'meses'}` : '';
+  return [a, m].filter(Boolean).join(' e ') || '0 mês';
+}
+
+/** '2026-10-30' -> '30/10/2026' */
+export const dataBr = (iso) => iso.split('-').reverse().join('/');

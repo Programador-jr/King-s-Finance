@@ -10,9 +10,13 @@ import '../styles/global.css';
 import Topo from '../components/layout/Topo.astro';
 import Newsletter from '../components/layout/Newsletter.astro';
 import Rodape from '../components/layout/Rodape.astro';
+import BarraInferior from '../components/layout/BarraInferior.astro';
 
 interface Props { titulo: string; descricao: string; }
 const { titulo, descricao } = Astro.props;
+// Qual atalho da barra inferior fica marcado nesta página.
+const caminho = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/^\/|\/$/g, '');
+const atual = caminho === '' ? 'inicio' : caminho.startsWith('ferramentas') ? 'ferramentas' : caminho.startsWith('cabe-no-meu-bolso') ? 'cabe' : caminho.startsWith('buscar') ? 'buscar' : '';
 const tituloCompleto = titulo === "King's Finance" ? titulo : `${titulo} | King's Finance`;
 ---
 <!doctype html>
@@ -29,8 +33,22 @@ const tituloCompleto = titulo === "King's Finance" ? titulo : `${titulo} | King'
     <Topo />
     <main class="wrap">
       <slot />
-      <Newsletter />
+      <div data-nao-imprimir><Newsletter /></div>
     </main>
-    <div class="wrap"><Rodape /></div>
+    <div class="wrap" data-nao-imprimir><Rodape /></div>
+    <BarraInferior atual={atual} />
+    <script>
+      // Seções que entram na tela aparecem com um leve deslize. Só liga com JavaScript e sem "reduzir movimento",
+      // então sem JS tudo aparece normalmente. O que já está visível ao carregar não anima.
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduzir && 'IntersectionObserver' in window) {
+        const alvos = [...document.querySelectorAll('main > *:not(script):not(style)')]
+          .filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+        const observador = new IntersectionObserver((entradas) => {
+          entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('revelado'); observador.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -6% 0px' });
+        alvos.forEach((el) => { el.classList.add('revelar'); observador.observe(el); });
+      }
+    </script>
   </body>
 </html>

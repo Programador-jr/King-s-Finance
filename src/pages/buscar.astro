@@ -1,0 +1,106 @@
+---
+// Busca: todos os conteúdos e termos do glossário vêm no HTML; o JavaScript só esconde o que não combina.
+// Sem JavaScript, a página mostra a lista completa.
+import Base from '../layouts/Base.astro';
+import Trilha from '../components/layout/Trilha.astro';
+import CabecalhoSecao from '../components/layout/CabecalhoSecao.astro';
+import Icone from '../components/ui/Icone.astro';
+import { url } from '../lib/url.js';
+import { conteudos, editoriaPorSlug } from '../data/conteudos.js';
+import { termos, ancora } from '../data/glossario.js';
+
+const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const itens = [
+  ...conteudos.map((c) => ({
+    caminho: c.caminho, icone: c.icone, titulo: c.titulo, resumo: c.resumo,
+    rotulo: [c.formato, editoriaPorSlug[c.editorias[0]]?.nome].filter((t, i, l) => t && l.indexOf(t) === i).join(' · '),
+    busca: normalizar([c.titulo, c.resumo, c.palavras, ...c.editorias.map((e) => editoriaPorSlug[e]?.nome)].join(' ')),
+  })),
+  ...termos.map((t) => ({
+    caminho: `glossario#${ancora(t.termo)}`, icone: 'book-a', titulo: t.termo, resumo: t.definicao, rotulo: 'Glossário',
+    busca: normalizar(`${t.termo} ${t.definicao}`),
+  })),
+];
+const sugestoes = ['rescisão', 'golpe', 'juros', 'nome sujo', 'benefício', 'INSS'];
+---
+<Base titulo="Buscar" descricao="Busque artigos, ferramentas e termos do glossário da King's Finance.">
+  <Trilha itens={[{ texto: 'Buscar' }]} />
+  <CabecalhoSecao rotulo="Busca" icone="search" titulo="O que você procura?">
+    <form class="busca" action={url('buscar')} method="get" role="search" data-busca>
+      <label class="sr-only" for="q">Buscar no site</label>
+      <input id="q" name="q" type="search" placeholder="Ex.: rescisão, golpe, juros, nome sujo" autocomplete="off" />
+      <button class="bt bt--cheio" type="submit"><Icone nome="search" tamanho={16} /> Buscar</button>
+    </form>
+    <p class="sugestoes">Mais procurados: {sugestoes.map((s, i) => <>{i > 0 && ' · '}<a href={`${url('buscar')}?q=${encodeURIComponent(s)}`}>{s}</a></>)}</p>
+  </CabecalhoSecao>
+
+  <p class="contagem" aria-live="polite" data-contagem>{itens.length} resultados</p>
+  <ul class="resultados" data-resultados>
+    {itens.map((i) => (
+      <li data-busca-texto={i.busca}>
+        <a href={url(i.caminho)}>
+          <span class="icone"><Icone nome={i.icone as any} tamanho={20} /></span>
+          <span><span class="mini">{i.rotulo}</span><b>{i.titulo}</b><span class="resumo">{i.resumo}</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="vazio" data-vazio hidden>
+    <Icone nome="search-x" tamanho={28} />
+    <p><b>Nada encontrado.</b> Tente uma palavra mais simples, como "dívida", "salário" ou "Pix", ou veja as <a href={url('#editorias')}>editorias</a>.</p>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector('[data-busca]');
+  const campo = document.getElementById('q');
+  const itens = [...document.querySelectorAll('[data-busca-texto]')];
+  const contagem = document.querySelector('[data-contagem]');
+  const vazio = document.querySelector('[data-vazio]');
+  const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+  const filtrar = () => {
+    const palavras = normalizar(campo.value).split(/\s+/).filter(Boolean);
+    let visiveis = 0;
+    for (const li of itens) {
+      const combina = palavras.every((p) => li.dataset.buscaTexto.includes(p));
+      li.hidden = !combina;
+      if (combina) visiveis += 1;
+    }
+    contagem.textContent = palavras.length
+      ? `${visiveis} ${visiveis === 1 ? 'resultado' : 'resultados'} para "${campo.value.trim()}"`
+      : `${visiveis} resultados`;
+    vazio.hidden = visiveis > 0;
+  };
+
+  if (form && campo) {
+    campo.value = new URLSearchParams(location.search).get('q') ?? '';
+    filtrar();
+    campo.addEventListener('input', () => {
+      filtrar();
+      const params = new URLSearchParams(location.search);
+      if (campo.value.trim()) params.set('q', campo.value.trim()); else params.delete('q');
+      history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+    });
+    form.addEventListener('submit', (e) => { e.preventDefault(); filtrar(); });
+    if (!campo.value) campo.focus();
+  }
+</script>
+
+<style>
+  .busca { display: flex; gap: 8px; max-width: 640px; }
+  .busca input { flex: 1; min-width: 0; border: var(--borda); border-radius: 8px; padding: 10px 14px; font: inherit; font-size: 17px; background: var(--alto); }
+  .sugestoes { font-size: 15px !important; margin-top: 10px !important; }
+  .sugestoes a { color: var(--destaque); font-weight: 600; }
+  .contagem { color: var(--suave); font-size: 14px; margin: 18px 0 8px; }
+  .resultados { list-style: none; padding: 0; margin: 0; border-top: var(--borda); }
+  .resultados a { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
+  .resultados a:hover b { color: var(--destaque); }
+  .icone { width: 40px; height: 40px; border: var(--borda); border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--alto); color: var(--destaque); }
+  .resultados b { display: block; font-family: var(--display); font-size: 18px; line-height: 1.25; }
+  .resumo { display: block; color: var(--suave); font-size: 14px; }
+  .vazio { display: flex; gap: 12px; align-items: flex-start; border: 1.5px dashed var(--linha-forte); border-radius: var(--raio); padding: 16px; margin-top: 12px; }
+  .vazio[hidden] { display: none; }
+  .vazio p { margin: 0; }
+  .vazio a { color: var(--destaque); font-weight: 600; }
+</style>

@@ -1,0 +1,17 @@
+---
+// Abertura de páginas de índice (editoria, ferramentas, série, busca, institucionais).
+import Icone from '../ui/Icone.astro';
+interface Props { rotulo: string; icone: string; titulo: string; apoio?: string; }
+const { rotulo, icone, titulo, apoio } = Astro.props;
+---
+<header class="cab">
+  <span class="mini"><Icone nome={icone as any} tamanho={14} /> {rotulo}</span>
+  <h1>{titulo}</h1>
+  {apoio && <p>{apoio}</p>}
+  <slot />
+</header>
+<style>
+  .cab { padding: 20px 0 8px; max-width: 760px; }
+  h1 { font-family: var(--display); font-size: clamp(32px, 4.6vw, 50px); line-height: 1.05; letter-spacing: -.03em; margin: 10px 0 12px; }
+  p { font-size: 19px; color: var(--suave); margin: 0 0 16px; }
+</style>

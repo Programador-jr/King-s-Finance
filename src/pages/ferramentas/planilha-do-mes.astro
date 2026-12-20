@@ -1,0 +1,113 @@
+---
+// Ferramenta: planilha do mês para imprimir (conta do mês + folha de dívidas).
+// As categorias seguem a mesma ordem de prioridade do divisor do salário.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import Icone from '../../components/ui/Icone.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import IndicacaoMyFinance from '../../components/layout/IndicacaoMyFinance.astro';
+import { url } from '../../lib/url.js';
+import { PRIORIDADES } from '../../lib/calculos/divisor.js';
+
+const entradas = ['Salário líquido', 'Bicos e extras', 'Benefícios (Bolsa Família, BPC, pensão)', 'Outras entradas'];
+const niveis = ['', 'Essencial', 'Trabalho e família', 'Dívidas', 'Pode esperar'];
+const linhasDividas = Array.from({ length: 7 });
+---
+<Base titulo="Planilha do mês para imprimir" descricao="Folha para anotar o que entra, o que sai e o que você deve, na ordem de prioridade. Imprima ou salve em PDF.">
+  <div data-nao-imprimir>
+    <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Planilha do mês' }]} />
+    <CabecalhoFerramenta icone="printer" titulo="Planilha do mês para imprimir" apoio="Duas folhas para preencher à mão: a conta do mês, na ordem do que pagar primeiro, e a lista das suas dívidas. Imprima ou salve em PDF pelo celular." />
+    <div class="acoes">
+      <button class="bt bt--cheio" type="button" data-imprimir><Icone nome="printer" tamanho={16} /> Imprimir ou salvar em PDF</button>
+      <a class="bt" href={url('ferramentas/divisor-do-salario')}><Icone nome="wallet" tamanho={16} /> Prefiro fazer a conta na tela</a>
+    </div>
+  </div>
+
+  <div class="folhas">
+    <section class="folha" aria-labelledby="folha-mes">
+      <header class="folha__topo">
+        <h2 id="folha-mes"><Icone nome="wallet" /> Conta do mês</h2>
+        <span class="campo">Mês: <i></i></span>
+      </header>
+      <table>
+        <caption class="sr-only">O que entra no mês</caption>
+        <thead><tr><th scope="col">O que entra</th><th scope="col">Previsto</th><th scope="col">Recebido</th></tr></thead>
+        <tbody>{entradas.map((e) => <tr><td>{e}</td><td></td><td></td></tr>)}</tbody>
+        <tfoot><tr><th scope="row">Total que entra</th><td></td><td></td></tr></tfoot>
+      </table>
+      <table>
+        <caption class="sr-only">O que sai no mês, na ordem de prioridade</caption>
+        <thead><tr><th scope="col">O que sai (nesta ordem)</th><th scope="col">Vence dia</th><th scope="col">Previsto</th><th scope="col">Pago</th></tr></thead>
+        <tbody>
+          {PRIORIDADES.map((p, i) => (
+            <>
+              {(i === 0 || PRIORIDADES[i - 1].nivel !== p.nivel) && <tr class="grupo"><td colspan="4">{niveis[p.nivel]}</td></tr>}
+              <tr><td>{p.rotulo} <small>{p.exemplo}</small></td><td></td><td></td><td></td></tr>
+            </>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="2">Total que sai</th><td></td><td></td></tr>
+          <tr><th scope="row" colspan="2">Sobra (+) ou falta (−)</th><td></td><td></td></tr>
+        </tfoot>
+      </table>
+      <p class="dica">Se faltar: pague de cima para baixo e negocie o que ficou no fim da lista. Se sobrar: guarde uma parte, mesmo que pouca.</p>
+    </section>
+
+    <section class="folha" aria-labelledby="folha-dividas">
+      <header class="folha__topo">
+        <h2 id="folha-dividas"><Icone nome="credit-card" /> Minhas dívidas</h2>
+        <span class="campo">Atualizada em: <i></i></span>
+      </header>
+      <table>
+        <caption class="sr-only">Lista de dívidas</caption>
+        <thead><tr><th scope="col">Com quem</th><th scope="col">Quanto devo</th><th scope="col">Juros ao mês</th><th scope="col">Parcela</th><th scope="col">Situação</th></tr></thead>
+        <tbody>{linhasDividas.map(() => <tr><td></td><td></td><td></td><td></td><td></td></tr>)}</tbody>
+      </table>
+      <p class="dica">Descubra de graça o que você deve no Registrato do Banco Central. Comece a pagar pela dívida de juros mais altos e só aceite acordo que caiba no mês.</p>
+    </section>
+  </div>
+
+  <div data-nao-imprimir>
+    <Caixa tipo="padrao" titulo="Como usar">
+      <ol>
+        <li>No dia do pagamento, preencha o que entra e as contas com o dia do vencimento.</li>
+        <li>Pague de cima para baixo e marque na coluna "Pago".</li>
+        <li>Na folha de dívidas, anote <a href={url('dividas-e-credito/nome-negativado')}>o que aparece no Registrato</a> e use o <a href={url('ferramentas/simulador-de-dividas')}>simulador de dívidas</a> para ver por qual começar.</li>
+      </ol>
+    </Caixa>
+    <IndicacaoMyFinance />
+  </div>
+</Base>
+
+<script>
+  document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+  .folhas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .folha { background: var(--alto); border: var(--borda); border-radius: var(--raio); padding: 20px; box-shadow: var(--sombra-solida); }
+  .folha__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--tinta); padding-bottom: 8px; margin-bottom: 12px; }
+  .folha h2 { font-family: var(--display); font-size: 22px; margin: 0; display: flex; gap: 8px; align-items: center; }
+  .campo { font-size: 14px; display: flex; gap: 6px; align-items: baseline; }
+  .campo i { display: inline-block; width: 120px; border-bottom: 1px solid var(--tinta); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+  th, td { border: 1px solid var(--linha-forte); padding: 0 8px; height: 34px; text-align: left; vertical-align: middle; }
+  thead th { background: var(--tinta); color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; height: 30px; }
+  td:not(:first-child), th:not(:first-child) { width: 20%; }
+  tfoot th { background: var(--destaque-claro); }
+  tr.grupo td { background: var(--papel); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--suave); height: 24px; }
+  td small { color: var(--suave); font-size: 11px; display: block; line-height: 1.2; }
+  .dica { font-size: 13px; color: var(--suave); margin: 0; }
+  .folhas + div { margin-top: 10px; }
+  @media (max-width: 900px) { .folhas { grid-template-columns: minmax(0, 1fr); } .folha { padding: 14px; } }
+  @media print {
+    .folhas { display: block; }
+    .folha { box-shadow: none; border: 0; padding: 0; break-after: page; }
+    .folha:last-child { break-after: auto; }
+    thead th { background: #fff; color: #000; border-bottom: 2px solid #000; }
+    tfoot th, tr.grupo td { background: #fff; }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+// Glossário: termos do mundo do dinheiro, em ordem alfabética, com âncora para cada um.
+import Base from '../layouts/Base.astro';
+import Trilha from '../components/layout/Trilha.astro';
+import CabecalhoSecao from '../components/layout/CabecalhoSecao.astro';
+import Icone from '../components/ui/Icone.astro';
+import { url } from '../lib/url.js';
+import { termos, ancora } from '../data/glossario.js';
+
+const ordenados = [...termos].sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR', { numeric: true }));
+const letra = (t) => (/^\d/.test(t) ? '#' : t.normalize('NFD')[0].toUpperCase());
+const letras = [...new Set(ordenados.map((t) => letra(t.termo)))];
+---
+<Base titulo="Glossário" descricao="As palavras do mundo do dinheiro explicadas em uma ou duas frases: INSS, FGTS, CET, rotativo, MED, CadÚnico e mais.">
+  <Trilha itens={[{ texto: 'Glossário' }]} />
+  <CabecalhoSecao rotulo="Glossário" icone="book-a" titulo="As palavras do dinheiro, sem complicação" apoio="Definições curtas, em linguagem simples. Quando houver, siga o link para entender o assunto a fundo." />
+
+  <nav class="letras" aria-label="Letras do glossário">
+    {letras.map((l) => <a href={`#letra-${l === '#' ? 'num' : l}`}>{l}</a>)}
+  </nav>
+
+  {letras.map((l) => (
+    <section class="grupo" id={`letra-${l === '#' ? 'num' : l}`}>
+      <h2>{l}</h2>
+      <dl>
+        {ordenados.filter((t) => letra(t.termo) === l).map((t) => (
+          <div class="termo" id={ancora(t.termo)}>
+            <dt>{t.termo}</dt>
+            <dd>
+              {t.definicao}
+              {t.caminho && <a href={url(t.caminho)}>Saiba mais <Icone nome="arrow-right" tamanho={14} /></a>}
+              {t.economy && <a href="https://kingsnewsletter.com/economy">Na King's Economy <Icone nome="external-link" tamanho={14} /></a>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+</Base>
+<style>
+  .letras { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .letras a { font: 500 15px var(--mono); border: var(--borda); border-radius: 6px; min-width: 34px; height: 34px; display: grid; place-items: center; background: var(--alto); }
+  .letras a:hover { background: var(--destaque-claro); }
+  .grupo { border-top: var(--borda); margin-top: 26px; padding-top: 6px; scroll-margin-top: 12px; }
+  .grupo h2 { font: 500 28px var(--mono); color: var(--destaque); margin: 6px 0; }
+  dl { margin: 0; }
+  .termo { padding: 12px 0; border-bottom: 1px dashed var(--linha); max-width: 760px; scroll-margin-top: 12px; }
+  .termo:target { background: var(--destaque-claro); }
+  dt { font-family: var(--display); font-weight: 700; font-size: 19px; }
+  dd { margin: 4px 0 0; }
+  dd a { display: inline-flex; gap: 4px; align-items: center; margin-left: 8px; color: var(--destaque); font-weight: 600; font-size: 15px; }
+</style>

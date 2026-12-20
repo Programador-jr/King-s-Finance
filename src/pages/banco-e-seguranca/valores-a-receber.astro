@@ -1,0 +1,58 @@
+---
+// Artigo: Valores a Receber do Banco Central.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+
+const passos = [
+  { titulo: 'Entre no site oficial', texto: 'Digite você mesmo o endereço <b>valoresareceber.bcb.gov.br</b> no navegador. Não clique em link recebido por mensagem.' },
+  { titulo: 'Faça a consulta com CPF e data de nascimento', texto: 'A primeira tela já mostra se existe dinheiro para você, sem precisar de login.' },
+  { titulo: 'Entre com a conta gov.br para ver os detalhes', texto: 'É preciso ter conta gov.br nível prata ou ouro. Ali aparecem o banco, o valor e como pedir.' },
+  { titulo: 'Peça o valor', texto: 'Na maioria dos casos, basta informar uma chave Pix. Em outros, o próprio banco entra em contato pelos canais oficiais.' },
+];
+---
+<Artigo
+  titulo="Dinheiro esquecido: como consultar os Valores a Receber" descricao="Como consultar de graça o Sistema de Valores a Receber (SVR) do Banco Central, pedir o dinheiro esquecido em bancos e não cair em golpe."
+  editoria="banco-e-seguranca" formato="Passo a passo" icone="piggy-bank" trilha="Valores a Receber"
+  tituloLongo="Dinheiro esquecido: como consultar os Valores a Receber"
+  linhaFina="Conta antiga encerrada, tarifa cobrada a mais, cota de consórcio: o Banco Central tem um sistema gratuito para você descobrir se há dinheiro seu parado em algum banco."
+  leitura={4}
+  indice={[{ id: 'o-que-e', texto: 'O que é' }, { id: 'como', texto: 'Como consultar' }, { id: 'golpe', texto: 'Cuidado com golpes' }]}
+  ajuda={['Banco Central (145)', 'Procon']}
+  fontes={[
+    { texto: 'Banco Central do Brasil: Sistema de Valores a Receber (SVR)', link: 'https://valoresareceber.bcb.gov.br' },
+    { texto: 'Banco Central: perguntas frequentes sobre o SVR e alertas de golpe', link: 'https://www.bcb.gov.br/meubc/valores-a-receber' },
+  ]}
+  continuar={[
+    { editoria: 'Banco e Segurança', titulo: 'Golpe do falso parente e da falsa central: como reconhecer', caminho: 'banco-e-seguranca/falso-parente-falsa-central' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Nome negativado: como descobrir de graça o que você deve', caminho: 'dividas-e-credito/nome-negativado' },
+    { editoria: 'Ferramentas', titulo: 'Checklist anti-golpe', caminho: 'ferramentas/checklist-anti-golpe' },
+  ]}
+  economy={{ pergunta: 'Como o Banco Central fiscaliza os bancos?', complemento: 'explica o papel do BC.' }}>
+
+  <EmUmaFrase>no site valoresareceber.bcb.gov.br você descobre de graça, com CPF e data de nascimento, se há dinheiro esquecido em seu nome; o Banco Central nunca manda link nem pede senha para isso.</EmUmaFrase>
+
+  <h2 id="o-que-e">O que é</h2>
+  <p>O <b>Sistema de Valores a Receber</b> (SVR) junta, num só lugar, dinheiro que bancos, financeiras e consórcios têm de devolver a clientes: saldo de conta encerrada, tarifa ou parcela cobrada a mais, cota de consórcio encerrado e outros.</p>
+  <p>Dá para consultar também em nome de <b>pessoa que já morreu</b>, desde que você seja herdeiro, inventariante ou representante legal.</p>
+
+  <h2 id="como">Como consultar</h2>
+  <PassoAPasso passos={passos} />
+  <Caixa tipo="padrao" titulo="Não apareceu nada?">
+    <p>Vale consultar de novo de tempos em tempos: os bancos atualizam as informações, e novos valores podem aparecer.</p>
+  </Caixa>
+
+  <h2 id="golpe">Cuidado com golpes</h2>
+  <Caixa tipo="alerta" titulo="O Banco Central nunca">
+    <ul>
+      <li>manda link por SMS, e-mail ou WhatsApp sobre valores a receber;</li>
+      <li>liga para você oferecendo ajuda para resgatar dinheiro;</li>
+      <li>pede senha, código recebido por SMS ou pagamento de taxa para liberar o valor.</li>
+    </ul>
+  </Caixa>
+  <p>Quem cobra para "resgatar" o dinheiro está aplicando golpe. A consulta e o pedido são sempre gratuitos.</p>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Digite valoresareceber.bcb.gov.br no navegador, faça a consulta com o seu CPF e repita para os seus pais e avós, se eles pedirem ajuda.</p>
+  </Caixa>
+</Artigo>

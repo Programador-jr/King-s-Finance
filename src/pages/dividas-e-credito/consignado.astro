@@ -1,0 +1,63 @@
+---
+// Artigo: consignado — quando ajuda e quando afunda.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+
+const ajuda: [string, string][] = [
+  ['Ajuda', 'Trocar uma dívida cara (rotativo, cheque especial) por uma mais barata, com a parcela cabendo no mês e sem voltar a usar o cartão.'],
+  ['Afunda', 'Pegar para consumo, para cobrir o buraco do mês todo mês ou para emprestar o nome a outra pessoa.'],
+  ['Afunda', 'Fazer um novo consignado para pagar o anterior ("refinanciar") várias vezes: a dívida nunca acaba.'],
+];
+---
+<Artigo
+  titulo="Consignado: quando ajuda e quando afunda" descricao="Como funciona o crédito consignado para CLT, aposentados e servidores, a margem consignável, os riscos e quando ele pode ajudar a sair de dívidas caras."
+  editoria="dividas-e-credito" formato="Explicador" icone="hand-coins" trilha="Consignado"
+  tituloLongo="Consignado: quando ajuda e quando afunda"
+  linhaFina="A parcela sai direto do salário ou do benefício, por isso os juros são menores. Esse mesmo desconto automático é o que torna o consignado perigoso."
+  leitura={5}
+  indice={[{ id: 'como-funciona', texto: 'Como funciona' }, { id: 'margem', texto: 'A margem consignável' }, { id: 'quando', texto: 'Quando ajuda e quando afunda' }, { id: 'golpes', texto: 'Golpes e assédio' }]}
+  ajuda={['Procon', 'INSS (Meu INSS, 135)', 'Defensoria Pública']}
+  fontes={[
+    { texto: 'Lei 10.820/2003: crédito consignado para empregados CLT e beneficiários do INSS, com limites de margem', link: 'https://www.planalto.gov.br/ccivil_03/leis/2003/l10.820.htm' },
+    { texto: 'Programa Crédito do Trabalhador (Medida Provisória 1.292/2025): consignado para CLT pela Carteira de Trabalho Digital — conferir a lei de conversão vigente' },
+    { texto: 'INSS e Conselho Nacional de Previdência Social: teto de juros do consignado de aposentados e pensionistas, revisado periodicamente', link: 'https://www.gov.br/inss' },
+    { texto: 'Lei 14.181/2021: crédito responsável e superendividamento', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14181.htm' },
+  ]}
+  continuar={[
+    { editoria: 'Cabe no meu bolso?', titulo: 'Vale pegar consignado para quitar o cartão?', caminho: 'cabe-no-meu-bolso/consignado-para-quitar-cartao' },
+    { editoria: 'Ferramentas', titulo: 'Simulador de dívidas', caminho: 'ferramentas/simulador-de-dividas' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Superendividamento e mínimo existencial', caminho: 'dividas-e-credito/superendividamento' },
+  ]}
+  economy={{ pergunta: 'Por que o consignado tem juros menores?', complemento: 'explica risco de crédito e garantia.' }}>
+
+  <EmUmaFrase>o consignado é mais barato porque a parcela é descontada direto do salário ou do benefício; ele ajuda quando substitui uma dívida mais cara e afunda quando vira renda extra todo mês.</EmUmaFrase>
+
+  <h2 id="como-funciona">Como funciona</h2>
+  <p>No consignado, o banco desconta a parcela direto da folha de pagamento ou do benefício do INSS, antes de o dinheiro chegar até você. Como o risco de calote é menor, os juros costumam ser bem menores que os do cartão e do cheque especial.</p>
+  <p>Podem contratar aposentados e pensionistas do INSS, servidores públicos e, desde 2025, trabalhadores CLT pela Carteira de Trabalho Digital.</p>
+
+  <h2 id="margem">A margem consignável</h2>
+  <p>É o pedaço máximo da renda que pode ser comprometido com parcelas de consignado. O limite muda conforme o tipo de vínculo e a lei vigente. Confira o seu no app Meu INSS, no portal do servidor ou na Carteira de Trabalho Digital.</p>
+  <Caixa tipo="padrao" titulo="Margem não é sobra">
+    <p>Ter margem disponível não quer dizer que a parcela cabe no mês. A margem é um limite da lei, não uma conta do seu orçamento. Faça a conta no <a href={url('ferramentas/divisor-do-salario')}>divisor do salário</a> antes.</p>
+  </Caixa>
+
+  <h2 id="quando">Quando ajuda e quando afunda</h2>
+  <TabelaOnde cabecalho={['', 'Situação']} linhas={ajuda} />
+  <p>A regra prática: compare o <b>Custo Efetivo Total (CET)</b> do consignado com o da dívida que você quer quitar, e só troque se a nova parcela couber com folga. <a href={url('cabe-no-meu-bolso/consignado-para-quitar-cartao')}>Veja um exemplo com a conta feita</a>.</p>
+
+  <h2 id="golpes">Golpes e assédio</h2>
+  <Caixa tipo="alerta" titulo="Cuidado">
+    <ul>
+      <li>Ninguém pode contratar consignado no seu nome sem a sua autorização. Se aparecer um desconto que você não pediu, conteste no banco e no Meu INSS.</li>
+      <li>Desconfie de quem liga oferecendo "dinheiro esquecido" ou "liberação de margem" e pede seus dados ou um código recebido por SMS.</li>
+      <li>Aposentado pode bloquear o benefício para novos consignados pelo Meu INSS ou pelo 135.</li>
+    </ul>
+  </Caixa>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Se você já tem consignado, confira no extrato quanto falta pagar e qual é a taxa. Se recebeu uma oferta, peça o CET por escrito e compare com a dívida que pretende quitar antes de assinar.</p>
+  </Caixa>
+</Artigo>

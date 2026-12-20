@@ -1,0 +1,54 @@
+---
+// Ferramenta: calculadora de férias CLT.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import CalculadoraFerias from '../../components/ferramentas/CalculadoraFerias.astro';
+import PerguntasFrequentes from '../../components/ferramentas/PerguntasFrequentes.astro';
+import { regrasVigentes as regras } from '../../data/regras/2026.js';
+import { url } from '../../lib/url.js';
+
+const perguntas = [
+  { pergunta: 'Nas férias eu recebo o equivalente a 2 salários?', resposta: 'Não. Nas férias de 30 dias você recebe 1 salário adiantado (pelos dias de descanso) + 1/3 constitucional, menos o INSS. A impressão de "2 meses" acontece quando as férias começam no início do mês e o recibo das férias cai perto do salário do mês anterior que você acabou de trabalhar — mas na volta, o salário do mês seguinte vem proporcional só aos dias trabalhados (ou zerado, se tirou o mês inteiro).' },
+  { pergunta: 'Preciso de quanto tempo de empresa para tirar férias?', resposta: 'Pela CLT (art. 130), o direito às férias individuais nasce depois de 12 meses completos de trabalho (período aquisitivo). Antes disso, só existem férias proporcionais em caso de férias coletivas ou na rescisão.' },
+  { pergunta: 'Como o dia de fechamento da folha muda o pagamento?', resposta: 'Muitas empresas fecham o ponto e a folha antes do fim do mês (por exemplo, no dia 20 ou 25). Horas extras, adicionais ou ajustes depois dessa data costumam entrar só no holerite seguinte — o que também explica diferenças quando as férias começam no fim do mês.' },
+  { pergunta: 'Quando o dinheiro das férias precisa cair na conta?', resposta: 'Até 2 dias antes do início do período de descanso (CLT, art. 145). Se atrasar, guarde o comprovante e cobre o RH.' },
+  { pergunta: 'Posso dividir as férias em mais de um período?', resposta: 'Sim, em até 3 períodos, desde que você concorde. Um deles precisa ter pelo menos 14 dias corridos, e os outros não podem ter menos de 5 dias (CLT, art. 134, § 1º).' },
+  { pergunta: 'Quando preciso pedir para vender 10 dias ou adiantar o 13º?', resposta: 'O pedido do abono (venda de até 1/3 das férias) deve ser feito até 15 dias antes de terminar o período aquisitivo. O adiantamento da 1ª parcela do 13º normalmente é pedido em janeiro do ano em que você vai tirar férias.' },
+];
+const fontes = [
+  { texto: 'Constituição Federal, art. 7º, XVII: férias anuais remuneradas com pelo menos 1/3 a mais', link: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+  { texto: 'CLT, arts. 130 (período aquisitivo de 12 meses), 134 (fracionamento), 143 (abono de até 1/3) e 145 (pagamento 2 dias antes)', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+  { texto: 'Lei 4.749/1965, art. 2º, § 2º: adiantamento da 1ª parcela do 13º nas férias' },
+  { texto: `${regras.inss.fonte}` },
+  { texto: `Limite de isenção do IR de R$ 5.000: ${regras.impostoDeRenda.fonte}` },
+];
+---
+<Base titulo="Calculadora de férias" descricao="Calcule quanto você recebe nas férias CLT e como ficam os salários na volta: 1/3 constitucional, venda de dias, adiantamento do 13º, data de início, fechamento da folha e INSS de 2026.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Calculadora de férias' }]} />
+  <CabecalhoFerramenta icone="sun" ano={regras.ano} titulo="Calculadora de férias" apoio="Informe o último salário, o tempo de empresa, a data de início e o fechamento da folha. Mostramos o recibo das férias e quanto sobra nos salários seguintes." />
+  <CalculadoraFerias salario={regras.salarioMinimo.valor} regras={regras} />
+  <div class="duas">
+    <section>
+      <h2 class="titulo-secao">Como calculamos</h2>
+      <p>Somamos o <b>último salário bruto</b> com a média mensal de horas extras e adicionais habituais (se houver) e dividimos por 30 para achar o valor do dia.</p>
+      <p>Sobre os dias de descanso, somamos o <b>1/3 constitucional</b> e descontamos o <b>INSS</b> faixa por faixa. Se você vender até 10 dias, o abono e o 1/3 dele vêm sem INSS. O adiantamento da 1ª parcela do 13º (metade da base) também entra sem desconto de INSS.</p>
+      <p>Com a <b>data de início</b>, calculamos o prazo legal de depósito (2 dias antes), o dia da volta e quantos dias trabalhados sobram no mês da saída e no mês seguinte — para você não confundir adiantamento com "salário dobrado".</p>
+      <Caixa tipo="padrao" titulo="Cuidado com a volta das férias">
+        <p>Como você recebe os dias de férias adiantados, o salário do mês seguinte vem menor. Antes de gastar tudo, separe o dinheiro das contas fixas do mês que vem com o <a href={url('ferramentas/divisor-do-salario')}>divisor do salário</a>.</p>
+      </Caixa>
+    </section>
+    <PerguntasFrequentes perguntas={perguntas} />
+  </div>
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+  <LinkEconomy pergunta="Por que o salário some rápido depois das férias?" complemento="explica o peso da inflação no orçamento." />
+</Base>
+<style>
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+  .duas a { color: var(--destaque); font-weight: 600; }
+  @media (max-width: 900px) { .duas { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

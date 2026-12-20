@@ -1,7 +1,8 @@
 ---
 // Lista numerada de passos, com linha tracejada ligando os números.
 import Foto from '../ui/Foto.astro';
-interface Props { passos: { titulo: string; texto: string; imagem?: string }[]; }
+import { url } from '../../lib/url.js';
+interface Props { passos: { titulo: string; texto: string; imagem?: string; imagemSrc?: string }[]; }
 const { passos } = Astro.props;
 ---
 <ol class="passo">
@@ -9,7 +10,7 @@ const { passos } = Astro.props;
     <li>
       <b class="passo__t">{p.titulo}</b>
       <span set:html={p.texto} />
-      {p.imagem && <div class="passo__tela"><Foto descricao={p.imagem} proporcao="16 / 8" /></div>}
+      {p.imagem && <div class="passo__tela"><Foto descricao={p.imagem} src={p.imagemSrc && url(p.imagemSrc)} proporcao="16 / 8" /></div>}
     </li>
   ))}
 </ol>

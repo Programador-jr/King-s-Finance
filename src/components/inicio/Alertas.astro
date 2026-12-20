@@ -1,15 +1,18 @@
 ---
 // Alertas de golpe e de regra que mudou.
 import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
 import { alertas } from '../../data/inicio.js';
 ---
 <section>
   <h3><Icone nome="triangle-alert" tamanho={18} /> Alertas</h3>
-  {alertas.map((a) => <p><b class={`alerta--${a.tipo}`}>{a.rotulo}:</b> {a.texto}</p>)}
+  {alertas.map((a) => <p><a href={url(a.caminho)}><b class={`alerta--${a.tipo}`}>{a.rotulo}:</b> {a.texto}</a></p>)}
 </section>
 <style>
   h3 { font-family: var(--display); font-size: 18px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
   p { font-size: 14px; margin: 0 0 8px; }
+  a { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
+  a:hover { color: var(--destaque); text-decoration-color: var(--destaque); }
   .alerta--golpe { color: var(--alta); }
   .alerta--regra { color: var(--ambar); }
 </style>

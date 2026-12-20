@@ -1,0 +1,78 @@
+---
+// À vista ou parcelado: compara o total pago e calcula a taxa de juros escondida no parcelamento.
+import Caderno from '../ui/Caderno.astro';
+import Selo from '../ui/Selo.astro';
+import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
+import { compararParcelamento, VEREDITOS_PARCELADO } from '../../lib/calculos/parcelado.js';
+import { reais, numeroBr, percentual } from '../../lib/formato.js';
+interface Props { aVista: number; parcela: number; parcelas: number; }
+const { aVista, parcela, parcelas } = Astro.props;
+const r = compararParcelamento({ aVista, parcela, parcelas });
+const taxa = (t: number) => percentual(Math.round(t * 10000) / 10000);
+---
+<section class="app" data-parcelado>
+  <Caderno como="form" titulo="A oferta da loja" icone="shopping-bag">
+    <div class="lin"><label for="pc-avista">Preço à vista (R$)</label><input id="pc-avista" inputmode="decimal" value={numeroBr(aVista)} /></div>
+    <div class="lin"><label for="pc-parcelas">Número de parcelas</label><input id="pc-parcelas" inputmode="numeric" value={parcelas} /></div>
+    <div class="lin"><label for="pc-parcela">Valor de cada parcela (R$)</label><input id="pc-parcela" inputmode="decimal" value={numeroBr(parcela)} /></div>
+    <label class="chk"><input id="pc-entrada" type="checkbox" /> A primeira parcela é paga no dia da compra</label>
+    <p class="nota">Exemplo: a geladeira do "Cabe no meu bolso?" nº 01. Troque pelos números da oferta que você recebeu.</p>
+  </Caderno>
+
+  <div class="resultado" aria-live="polite">
+    <div class="topo-resultado">
+      {Object.entries(VEREDITOS_PARCELADO).map(([chave, v]) => <span data-veredito={chave} hidden={chave !== r.veredito}><Selo tom={v.tom as any} grande>{v.rotulo}</Selo></span>)}
+    </div>
+    <Caderno>
+      <div class="lin"><span>Total no parcelado</span><b data-saida="total">{reais(r.totalParcelado)}</b></div>
+      <div class="lin"><span>Preço à vista</span><b data-saida="avista">{reais(r.aVista)}</b></div>
+      <div class="total"><span>Juros pagos</span><b data-saida="juros">{reais(r.juros)}</b></div>
+      <div class="lin"><span>Taxa ao mês</span><b data-saida="mensal">{taxa(r.taxaMensal)}</b></div>
+      <div class="lin"><span>Taxa ao ano</span><b data-saida="anual">{taxa(r.taxaAnual)}</b></div>
+      <div class="lin"><span>Desconto de pagar à vista</span><b data-saida="desconto">{taxa(r.descontoAVista)}</b></div>
+    </Caderno>
+    <p class="explica" data-saida="explica">{VEREDITOS_PARCELADO[r.veredito].explica}</p>
+    <div class="acoes">
+      <a class="bt" href={url('cabe-no-meu-bolso/geladeira-12-vezes')}><Icone nome="wallet" tamanho={16} /> A parcela cabe no mês? <Icone nome="arrow-right" tamanho={14} /></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { compararParcelamento, VEREDITOS_PARCELADO } from '../../lib/calculos/parcelado.js';
+  import { lerValor, reais, percentual } from '../../lib/formato.js';
+
+  const raiz = document.querySelector('[data-parcelado]');
+  if (raiz) {
+    const campo = (id) => raiz.querySelector(`#${id}`);
+    const saida = (nome) => raiz.querySelector(`[data-saida="${nome}"]`);
+    const taxa = (t) => percentual(Math.round(t * 10000) / 10000);
+    raiz.addEventListener('input', () => {
+      const r = compararParcelamento({
+        aVista: lerValor(campo('pc-avista').value),
+        parcela: lerValor(campo('pc-parcela').value),
+        parcelas: Math.max(1, Math.round(lerValor(campo('pc-parcelas').value))),
+        primeiraNoAto: campo('pc-entrada').checked,
+      });
+      saida('total').textContent = reais(r.totalParcelado);
+      saida('avista').textContent = reais(r.aVista);
+      saida('juros').textContent = reais(r.juros);
+      saida('mensal').textContent = taxa(r.taxaMensal);
+      saida('anual').textContent = taxa(r.taxaAnual);
+      saida('desconto').textContent = taxa(r.descontoAVista);
+      saida('explica').textContent = VEREDITOS_PARCELADO[r.veredito].explica;
+      raiz.querySelectorAll('[data-veredito]').forEach((el) => { el.hidden = el.dataset.veredito !== r.veredito; });
+    });
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .chk { display: flex; gap: 8px; align-items: center; min-height: 36px; font-size: 15px; }
+  .chk input { width: 18px; height: 18px; accent-color: var(--destaque); }
+  .topo-resultado { margin-bottom: 14px; }
+  .explica { font-size: 15px; margin: 16px 0 0; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>

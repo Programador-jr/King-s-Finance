@@ -1,0 +1,96 @@
+---
+// Ferramenta: checklist anti-golpe. Perguntas de sim ou não; nada sai do aparelho.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import Caderno from '../../components/ui/Caderno.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import Selo from '../../components/ui/Selo.astro';
+import Icone from '../../components/ui/Icone.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import { url } from '../../lib/url.js';
+import { PERGUNTAS, RESULTADOS } from '../../lib/golpe.js';
+
+const fontes = [
+  { texto: 'Banco Central do Brasil: Pix, Mecanismo Especial de Devolução (MED) e alertas de golpe', link: 'https://www.bcb.gov.br/estabilidadefinanceira/pix' },
+  { texto: 'Febraban: dicas de segurança contra golpes', link: 'https://portal.febraban.org.br' },
+];
+---
+<Base titulo="Checklist anti-golpe" descricao="Responda perguntas rápidas e descubra se uma mensagem, ligação ou cobrança tem sinais de golpe.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Checklist anti-golpe' }]} />
+  <CabecalhoFerramenta icone="list-checks" titulo="É golpe ou não?" apoio="Recebeu uma mensagem, ligação ou cobrança estranha? Marque o que aconteceu. Quanto mais sinais, maior a chance de ser golpe." />
+
+  <section class="app" data-golpe>
+    <Caderno como="form" titulo="O que aconteceu?" icone="list-checks">
+      <fieldset>
+        <legend class="sr-only">Marque o que aconteceu</legend>
+        {PERGUNTAS.map((p) => (
+          <label class="pergunta"><input type="checkbox" name={p.id} /><span>{p.texto}</span></label>
+        ))}
+      </fieldset>
+      <button class="bt limpar" type="reset"><Icone nome="x" tamanho={16} /> Limpar respostas</button>
+    </Caderno>
+
+    <div class="resultado" aria-live="polite">
+      {Object.entries(RESULTADOS).map(([chave, r]) => (
+        <div class="resposta" data-resultado={chave} hidden={chave !== 'sem-sinais'}>
+          <Selo tom={r.tom as any} grande>{r.rotulo}</Selo>
+          <p class="resposta__frase">{r.frase}</p>
+        </div>
+      ))}
+      <p class="contagem" data-saida="contagem">Nenhum sinal marcado.</p>
+
+      <Caixa tipo="acao" titulo="O que fazer agora">
+        <ol>
+          <li>Não clique em links, não pague e não passe nenhum código.</li>
+          <li>Desligue e procure o banco ou a empresa por um canal que <b>você mesmo</b> encontrou: o número atrás do cartão, o aplicativo oficial ou o site digitado por você.</li>
+          <li>Se disserem ser um parente, ligue para o número antigo dele ou faça uma pergunta que só ele saberia responder.</li>
+          <li>Já pagou? Avise o seu banco na hora e peça a devolução pelo MED. <a href={url('banco-e-seguranca/pix-para-golpista')}>Veja o passo a passo</a>.</li>
+        </ol>
+      </Caixa>
+    </div>
+  </section>
+
+  <Caixa tipo="alerta" titulo="Regras que valem sempre">
+    <ul>
+      <li>Banco não liga pedindo senha, código de SMS ou para "testar" o Pix.</li>
+      <li>Ninguém precisa pagar para liberar empréstimo, prêmio ou vaga de emprego.</li>
+      <li>Antes de confirmar um Pix, confira o nome de quem vai receber.</li>
+    </ul>
+  </Caixa>
+
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+</Base>
+
+<script>
+  import { avaliarGolpe } from '../../lib/golpe.js';
+  const raiz = document.querySelector('[data-golpe]');
+  if (raiz) {
+    const form = raiz.querySelector('form');
+    const atualizar = () => {
+      const respostas = {};
+      form.querySelectorAll('input[type="checkbox"]').forEach((el) => { respostas[el.name] = el.checked; });
+      const { resultado, total, graves } = avaliarGolpe(respostas);
+      raiz.querySelectorAll('[data-resultado]').forEach((el) => { el.hidden = el.dataset.resultado !== resultado; });
+      const texto = total === 0 ? 'Nenhum sinal marcado.' : `${total} ${total === 1 ? 'sinal marcado' : 'sinais marcados'}${graves ? `, ${graves} ${graves === 1 ? 'deles é grave' : 'deles são graves'}` : ''}.`;
+      raiz.querySelector('[data-saida="contagem"]').textContent = texto;
+    };
+    form.addEventListener('change', atualizar);
+    form.addEventListener('reset', () => setTimeout(atualizar));
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .pergunta { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 15px; line-height: 1.5; cursor: pointer; }
+  .pergunta input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--alta); flex: none; }
+  .limpar { margin-top: 12px; }
+  .resultado { position: sticky; top: 16px; }
+  .resposta__frase { font-family: var(--display); font-size: 24px; line-height: 1.2; margin: 12px 0 6px; }
+  .contagem { color: var(--suave); font-size: 14px; margin: 0; }
+  .resultado :global(ol) { padding-left: 20px; margin: 0; }
+  .resultado :global(li) { margin-bottom: 6px; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } .resultado { position: static; } }
+</style>

@@ -1,0 +1,56 @@
+---
+// Indicação do MyFinance, app gratuito para organizar as contas do mês.
+// "compacto" é a versão para a coluna lateral dos artigos e para o painel Explorar.
+import Icone from '../ui/Icone.astro';
+interface Props { compacto?: boolean; titulo?: string; texto?: string; }
+const {
+  compacto = false,
+  titulo = 'Quer mais controle do mês? Organize no MyFinance',
+  texto = 'App gratuito e sem anúncios para acompanhar bancos e cartões num lugar só, ver as faturas, separar dinheiro em caixinhas e definir um teto por categoria.',
+} = Astro.props;
+const href = 'https://myfinance.shardweb.app/';
+---
+{compacto
+  ? (
+    <a class="mf mf--compacto" href={href} rel="noopener" target="_blank">
+      <span class="mf__icone"><Icone nome="piggy-bank" tamanho={20} /></span>
+      <span class="mf__texto"><span class="mini">Para organizar o mês</span><b>MyFinance</b><small>Bancos, cartões e metas num lugar só. Grátis.</small></span>
+      <Icone nome="external-link" tamanho={16} />
+    </a>
+  )
+  : (
+    <aside class="mf" aria-labelledby="mf-titulo">
+      <span class="mf__icone mf__icone--grande"><Icone nome="piggy-bank" tamanho={28} /></span>
+      <div class="mf__corpo">
+        <span class="mini">Para organizar o mês</span>
+        <h2 id="mf-titulo">{titulo}</h2>
+        <p>{texto}</p>
+        <ul>
+          <li><Icone nome="circle-check" tamanho={16} /> Saldo de cada banco e cartão, separado</li>
+          <li><Icone nome="circle-check" tamanho={16} /> Aviso ao chegar a 80% do orçamento</li>
+          <li><Icone nome="circle-check" tamanho={16} /> Carteira compartilhada com a família</li>
+        </ul>
+      </div>
+      <a class="bt bt--cheio mf__bt" href={href} rel="noopener" target="_blank">Conhecer o MyFinance <Icone nome="external-link" tamanho={14} /></a>
+    </aside>
+  )}
+<style>
+  .mf { border: var(--borda); border-radius: var(--raio); background: var(--alto); box-shadow: 6px 6px 0 var(--destaque); padding: 20px 22px; margin: 28px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+  .mf__icone { width: 44px; height: 44px; border: var(--borda); border-radius: 10px; display: grid; place-items: center; color: var(--destaque); background: var(--destaque-claro); flex: none; }
+  .mf__icone--grande { width: 60px; height: 60px; align-self: start; }
+  h2 { font-family: var(--display); font-size: 22px; line-height: 1.15; margin: 4px 0 6px; }
+  p { margin: 0 0 10px; color: var(--suave); font-size: 15px; }
+  ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+  li { display: inline-flex; gap: 6px; align-items: center; }
+  li :global(svg) { color: var(--destaque); }
+  .mf__bt { white-space: nowrap; }
+  .mf--compacto { margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; padding: 14px; gap: 12px; box-shadow: 4px 4px 0 var(--destaque); transition: transform .2s ease, box-shadow .2s ease; }
+  .mf--compacto:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--destaque); }
+  .mf__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mf__texto b { font-family: var(--display); font-size: 18px; line-height: 1.1; }
+  .mf__texto small { color: var(--suave); font-size: 13px; line-height: 1.35; }
+  @media (max-width: 760px) {
+    .mf:not(.mf--compacto) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .mf__bt { justify-self: start; }
+  }
+</style>

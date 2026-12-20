@@ -1,7 +1,9 @@
 ---
 // Rodapé editorial: canal para apontar erros.
+import { url } from '../../lib/url.js';
 ---
-<p class="aviso">Viu um erro? Avise a redação. Correções ficam registradas no fim da página.</p>
+<p class="aviso">Viu um erro? <a href={url('sobre#correcoes')}>Avise a redação</a>. Correções ficam registradas no fim da página.</p>
 <style>
   .aviso { font-size: 13px; color: var(--suave); }
+  a { color: var(--destaque); font-weight: 600; }
 </style>

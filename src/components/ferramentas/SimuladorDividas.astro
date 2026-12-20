@@ -1,0 +1,123 @@
+---
+// Simulador de dívidas: quanto tempo e quanto juro até quitar cada dívida, e por qual começar.
+import Caderno from '../ui/Caderno.astro';
+import Selo from '../ui/Selo.astro';
+import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
+import { simularDividas } from '../../lib/calculos/dividas.js';
+import { reais, numeroBr, duracao, percentual } from '../../lib/formato.js';
+interface Divida { nome: string; saldo: number; taxaMensal: number; pagamento: number; }
+interface Props { dividas: Divida[]; }
+const { dividas } = Astro.props;
+const linhas = [...dividas, ...Array.from({ length: Math.max(0, 4 - dividas.length) }, () => ({ nome: '', saldo: 0, taxaMensal: 0, pagamento: 0 }))];
+const r = simularDividas(dividas);
+const taxaTexto = (t: number) => numeroBr(Math.round(t * 10000) / 100);
+---
+<section class="app" data-dividas>
+  <Caderno como="form" titulo="Suas dívidas" icone="credit-card">
+    {linhas.map((d, i) => (
+      <fieldset class="divida" data-divida>
+        <legend class="sr-only">Dívida {i + 1}</legend>
+        <div class="lin lin--nome"><label for={`dd-nome-${i}`}>Dívida {i + 1}</label><input id={`dd-nome-${i}`} class="nome" type="text" data-campo="nome" value={d.nome} placeholder="Ex.: cartão, empréstimo" /></div>
+        <div class="lin"><label for={`dd-saldo-${i}`}>Quanto deve hoje (R$)</label><input id={`dd-saldo-${i}`} inputmode="decimal" data-campo="saldo" value={d.saldo ? numeroBr(d.saldo) : ''} placeholder="0,00" /></div>
+        <div class="lin"><label for={`dd-taxa-${i}`}>Juros ao mês (%)</label><input id={`dd-taxa-${i}`} inputmode="decimal" data-campo="taxa" value={d.taxaMensal ? taxaTexto(d.taxaMensal) : ''} placeholder="0,00" /></div>
+        <div class="lin"><label for={`dd-pag-${i}`}>Quanto consegue pagar por mês (R$)</label><input id={`dd-pag-${i}`} inputmode="decimal" data-campo="pagamento" value={d.pagamento ? numeroBr(d.pagamento) : ''} placeholder="0,00" /></div>
+      </fieldset>
+    ))}
+    <p class="nota">A taxa de juros está no contrato, na fatura ou no app do banco, como "juros ao mês" ou "CET". Os valores do exemplo são ilustrativos.</p>
+  </Caderno>
+
+  <div class="resultado" aria-live="polite">
+    <div class="placar" data-saida="placar">
+      <small>Total devido hoje</small>
+      <b data-saida="saldo">{reais(r.saldoTotal)}</b>
+      <span data-saida="resumo">{r.algumaNaoQuita ? 'Pelo menos uma dívida não termina com esse pagamento.' : `Tudo quitado em ${duracao(r.mesesAteQuitarTudo)}, pagando ${reais(r.jurosTotal)} de juros.`}</span>
+    </div>
+    <p class="mini">Por onde começar: dos juros mais altos para os mais baixos</p>
+    <ol class="lista" data-saida="lista">
+      {r.itens.map((d) => (
+        <li class:list={['item', { 'item--nunca': !d.quita }]}>
+          <span class="item__n">{d.prioridade}</span>
+          <div class="item__texto">
+            <b>{d.nome || 'Dívida sem nome'}</b>
+            <span>{reais(d.saldo)} a {percentual(d.taxaMensal)} ao mês, pagando {reais(d.pagamento)}</span>
+            {d.quita
+              ? <span class="item__conta">Quita em <b>{duracao(d.meses)}</b> · juros de <b>{reais(d.juros)}</b></span>
+              : <span class="item__conta">Os juros do mês ({reais(d.jurosPrimeiroMes)}) são maiores que o pagamento: <b>a dívida só cresce</b>.</span>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="conselho">
+      <p data-conselho="nunca" hidden={!r.algumaNaoQuita}><Selo tom="nao">Atenção</Selo> Quando o pagamento não cobre os juros, pagar o mínimo não resolve. Procure o credor para renegociar ou veja se você está em <a href={url('dividas-e-credito/superendividamento')}>situação de superendividamento</a>.</p>
+      <p data-conselho="ok" hidden={r.algumaNaoQuita}><Selo tom="ok">Dica</Selo> Pague o combinado de todas e coloque qualquer dinheiro extra na dívida número 1. Quando ela acabar, passe o valor dela para a próxima.</p>
+    </div>
+    <div class="acoes">
+      <a class="bt" href={url('dividas-e-credito/rotativo-do-cartao')}><Icone nome="book-open" tamanho={16} /> Rotativo do cartão</a>
+      <a class="bt" href={url('dividas-e-credito/nome-negativado')}><Icone nome="search" tamanho={16} /> Descobrir o que eu devo</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { simularDividas } from '../../lib/calculos/dividas.js';
+  import { lerValor, reais, duracao, percentual } from '../../lib/formato.js';
+
+  const raiz = document.querySelector('[data-dividas]');
+  if (raiz) {
+    const saida = (n) => raiz.querySelector(`[data-saida="${n}"]`);
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const atualizar = () => {
+      const lista = [...raiz.querySelectorAll('[data-divida]')].map((f) => ({
+        nome: f.querySelector('[data-campo="nome"]').value.trim(),
+        saldo: lerValor(f.querySelector('[data-campo="saldo"]').value),
+        taxaMensal: lerValor(f.querySelector('[data-campo="taxa"]').value) / 100,
+        pagamento: lerValor(f.querySelector('[data-campo="pagamento"]').value),
+      }));
+      const r = simularDividas(lista);
+      saida('saldo').textContent = reais(r.saldoTotal);
+      saida('resumo').textContent = !r.itens.length ? 'Preencha pelo menos uma dívida.'
+        : r.algumaNaoQuita ? 'Pelo menos uma dívida não termina com esse pagamento.'
+        : `Tudo quitado em ${duracao(r.mesesAteQuitarTudo)}, pagando ${reais(r.jurosTotal)} de juros.`;
+      saida('lista').innerHTML = r.itens.map((d) => `
+        <li class="item${d.quita ? '' : ' item--nunca'}">
+          <span class="item__n">${d.prioridade}</span>
+          <div class="item__texto">
+            <b>${esc(d.nome || 'Dívida sem nome')}</b>
+            <span>${reais(d.saldo)} a ${percentual(d.taxaMensal)} ao mês, pagando ${reais(d.pagamento)}</span>
+            ${d.quita
+              ? `<span class="item__conta">Quita em <b>${duracao(d.meses)}</b> · juros de <b>${reais(d.juros)}</b></span>`
+              : `<span class="item__conta">Os juros do mês (${reais(d.jurosPrimeiroMes)}) são maiores que o pagamento: <b>a dívida só cresce</b>.</span>`}
+          </div>
+        </li>`).join('');
+      raiz.querySelector('[data-conselho="nunca"]').hidden = !r.algumaNaoQuita;
+      raiz.querySelector('[data-conselho="ok"]').hidden = r.algumaNaoQuita;
+    };
+    raiz.addEventListener('input', atualizar);
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .divida { border: 0; margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px dashed var(--linha-forte); min-width: 0; }
+  .divida:last-of-type { border-bottom: 0; }
+  .lin--nome label { font-family: var(--display); font-weight: 700; }
+  .nome { width: 60%; max-width: 220px; border: 0; border-bottom: var(--borda); background: transparent; font: 600 15px var(--sans); padding: 2px 0; text-align: right; color: var(--tinta); }
+  .placar { border: var(--borda); border-radius: var(--raio); background: var(--tinta); color: #fff; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+  .placar small { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+  .placar b { font: 500 34px var(--mono); }
+  .placar span { font-size: 15px; }
+  .lista { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  .lista :global(.item) { display: flex; gap: 12px; border: var(--borda); border-radius: var(--raio); background: var(--alto); padding: 12px 14px; }
+  .lista :global(.item--nunca) { border-color: var(--alta); background: var(--alta-claro); }
+  .lista :global(.item__n) { flex: none; width: 30px; height: 30px; border: var(--borda); border-radius: 50%; display: grid; place-items: center; font: 500 14px var(--mono); background: var(--alto); }
+  .lista :global(.item__texto) { display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
+  .lista :global(.item__texto > b) { font-family: var(--display); font-size: 17px; }
+  .lista :global(.item__conta) { margin-top: 2px; }
+  .conselho { font-size: 15px; margin-top: 14px; }
+  .conselho :global(a) { color: var(--destaque); font-weight: 600; }
+  .conselho p { margin: 0; }
+  .conselho :global(.selo) { margin-right: 6px; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>

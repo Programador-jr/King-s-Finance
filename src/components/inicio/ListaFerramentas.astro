@@ -9,7 +9,7 @@ import { ferramentas } from '../../data/inicio.js';
   {ferramentas.map((f) => <a class="ferramenta" href={url(f.caminho)}><Icone nome={f.icone as any} tamanho={24} />{f.titulo}<small>{f.resumo}</small></a>)}
 </div>
 <style>
-  .ferramentas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .ferramentas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .ferramenta { border: var(--borda); border-radius: var(--raio); padding: 16px; background: var(--alto); display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
   .ferramenta:hover { box-shadow: 4px 4px 0 var(--destaque); }
   small { font-weight: 400; color: var(--suave); font-size: 13px; }

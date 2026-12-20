@@ -1,18 +1,21 @@
 ---
 // Ícones Lucide usados no site. Nunca usar emoji: só ícones.
 import {
-  ArrowRight, BookOpen, Calculator, CalendarDays, CircleAlert, CircleCheck, CircleX, CreditCard,
-  FileText, HandCoins, House, Landmark, Lightbulb, Menu, Printer, Receipt, Scale, Search,
-  ShieldCheck, ShoppingBag, TrendingUp, TriangleAlert, UserX, Volume2, Wallet, Wrench,
+  ArrowRight, Baby, BookA, BookOpen, BriefcaseBusiness, Calculator, CalendarDays, ChevronRight, CircleAlert,
+  CircleCheck, CircleX, ClipboardList, CreditCard, ExternalLink, FileText, HandCoins, House, Info, Landmark,
+  Lightbulb, ListChecks, Mail, Menu, PiggyBank, Plus, Printer, Receipt, Scale, Search, SearchX, ShieldCheck,
+  ShoppingBag, Siren, Sun, TrendingUp, TriangleAlert, Users, UserX, Volume2, Wallet, Wrench, X,
 } from '@lucide/astro';
 
 const mapa = {
-  'arrow-right': ArrowRight, 'book-open': BookOpen, calculator: Calculator, 'calendar-days': CalendarDays,
-  'circle-alert': CircleAlert, 'circle-check': CircleCheck, 'circle-x': CircleX, 'credit-card': CreditCard,
-  'file-text': FileText, 'hand-coins': HandCoins, house: House, landmark: Landmark, lightbulb: Lightbulb,
-  menu: Menu, printer: Printer, receipt: Receipt, scale: Scale, search: Search, 'shield-check': ShieldCheck,
-  'shopping-bag': ShoppingBag, 'trending-up': TrendingUp, 'triangle-alert': TriangleAlert, 'user-x': UserX,
-  'volume-2': Volume2, wallet: Wallet, wrench: Wrench,
+  'arrow-right': ArrowRight, baby: Baby, 'book-a': BookA, 'book-open': BookOpen, 'briefcase-business': BriefcaseBusiness,
+  calculator: Calculator, 'calendar-days': CalendarDays, 'chevron-right': ChevronRight, 'circle-alert': CircleAlert,
+  'circle-check': CircleCheck, 'circle-x': CircleX, 'clipboard-list': ClipboardList, 'credit-card': CreditCard,
+  'external-link': ExternalLink, 'file-text': FileText, 'hand-coins': HandCoins, house: House, info: Info,
+  landmark: Landmark, lightbulb: Lightbulb, 'list-checks': ListChecks, mail: Mail, menu: Menu, 'piggy-bank': PiggyBank, plus: Plus,
+  printer: Printer, receipt: Receipt, scale: Scale, search: Search, 'search-x': SearchX, 'shield-check': ShieldCheck,
+  'shopping-bag': ShoppingBag, siren: Siren, sun: Sun, 'trending-up': TrendingUp, 'triangle-alert': TriangleAlert, users: Users,
+  'user-x': UserX, 'volume-2': Volume2, wallet: Wallet, wrench: Wrench, x: X,
 };
 
 interface Props { nome: keyof typeof mapa; tamanho?: number; }

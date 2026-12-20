@@ -1,0 +1,60 @@
+---
+// Artigo: recebi o salário e já acabou.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+
+const passos = [
+  { titulo: 'Antes de pagar qualquer coisa, anote tudo', texto: 'Numa folha, escreva quanto entrou e todas as contas do mês com o dia do vencimento. A <a href="' + url('ferramentas/planilha-do-mes') + '">planilha do mês</a> já vem pronta para imprimir.' },
+  { titulo: 'Separe o essencial no dia do pagamento', texto: 'Moradia, comida, luz, água, gás e remédios saem primeiro. Se der, tire esse dinheiro da conta ou deixe separado num envelope ou numa caixinha do banco.' },
+  { titulo: 'Divida a comida pelas semanas', texto: 'Em vez de uma compra grande, faça a do mês com o básico e reserve um valor por semana para feira e reposição. Assim o dinheiro não some na primeira semana.' },
+  { titulo: 'Pague o transporte e o que mantém o trabalho', texto: 'Sem chegar ao trabalho, o próximo mês fica pior. Recarregue o cartão de transporte logo que receber.' },
+  { titulo: 'Só então, as dívidas', texto: 'Com o que sobrar, pague as dívidas começando pelos juros mais altos. Se não der, ligue para o credor antes do vencimento e peça um acordo que caiba.' },
+  { titulo: 'Combine um valor livre por semana', texto: 'Um valor pequeno e fixo para os gastos do dia a dia evita que o resto do dinheiro escape aos poucos.' },
+];
+---
+<Artigo
+  titulo="Recebi o salário e já acabou" descricao="Como dividir o salário quando ele não dá para tudo: o que separar no dia do pagamento, como dividir por semana e quando negociar."
+  editoria="fechar-o-mes" formato="Passo a passo" icone="wallet" trilha="O salário já acabou"
+  tituloLongo="Recebi o salário e já acabou: como dividir o dinheiro quando ele não dá para tudo"
+  linhaFina="Se o dinheiro some antes do dia 10, o problema raramente é um gasto só. É a ordem em que ele sai. Veja como organizar o mês a partir do dia do pagamento."
+  leitura={5} myfinance
+  indice={[{ id: 'por-que', texto: 'Por que acaba tão rápido' }, { id: 'passo', texto: 'Passo a passo' }, { id: 'vazamentos', texto: 'Onde o dinheiro escapa' }, { id: 'quando-nao-da', texto: 'Quando não dá mesmo' }]}
+  ajuda={['CRAS e CadÚnico', 'Procon', 'Defensoria Pública']}
+  fontes={[
+    { texto: 'Ordem de prioridade baseada na proteção da moradia, alimentação, serviços essenciais e renda, como no artigo "O que pagar primeiro".' },
+    { texto: 'Lei 14.181/2021 (Superendividamento): direito de renegociar preservando o mínimo existencial', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14181.htm' },
+  ]}
+  continuar={[
+    { editoria: 'Ferramentas', titulo: 'Divisor do salário', caminho: 'ferramentas/divisor-do-salario' },
+    { editoria: 'Fechar o Mês', titulo: 'O que pagar primeiro quando não dá para pagar tudo', caminho: 'fechar-o-mes/o-que-pagar-primeiro' },
+    { editoria: 'Ferramentas', titulo: 'Planilha do mês para imprimir', caminho: 'ferramentas/planilha-do-mes' },
+  ]}
+  economy={{ pergunta: 'Por que o salário compra cada vez menos?', complemento: 'explica a inflação dos alimentos.' }}>
+
+  <EmUmaFrase>no dia do pagamento, separe primeiro o essencial, divida a comida pelas semanas e só depois pague as dívidas; o que não couber se negocia antes de atrasar.</EmUmaFrase>
+
+  <h2 id="por-que">Por que acaba tão rápido</h2>
+  <p>Quase todo mundo que vive de salário conhece a cena: o dinheiro cai, as contas do começo do mês levam quase tudo, e o resto some em pequenos gastos. Não é falta de disciplina. Quando a renda é apertada, qualquer gasto fora da ordem desequilibra o mês inteiro.</p>
+  <p>A saída é decidir <b>antes</b> para onde cada real vai, começando pelo que não pode faltar.</p>
+
+  <h2 id="passo">Passo a passo</h2>
+  <PassoAPasso passos={passos} />
+  <p>Quer fazer essa conta com os seus números? O <a href={url('ferramentas/divisor-do-salario')}>divisor do salário</a> distribui o dinheiro nessa ordem e mostra o que fica descoberto.</p>
+
+  <h2 id="vazamentos">Onde o dinheiro escapa</h2>
+  <ul>
+    <li><b>Tarifas do banco:</b> a conta-salário e o pacote de serviços essenciais não têm tarifa. Pergunte se você paga algum pacote que não usa.</li>
+    <li><b>Assinaturas esquecidas:</b> streaming, apps e serviços no cartão que se renovam sozinhos.</li>
+    <li><b>Parcelas pequenas somadas:</b> cinco parcelas de R$ 40 são R$ 200 por mês.</li>
+    <li><b>Compras por impulso no app:</b> deixar o cartão salvo facilita gastar sem perceber.</li>
+  </ul>
+
+  <h2 id="quando-nao-da">Quando não dá mesmo</h2>
+  <p>Se mesmo cortando tudo o essencial não cabe na renda, a conta não é de organização: é de renda. Procure o <b>CRAS</b> para ver se a família tem direito a <a href={url('seus-direitos/beneficios-sociais')}>benefícios sociais</a> e à <a href={url('seus-direitos/tarifa-social')}>Tarifa Social de energia</a>.</p>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>No próximo dia de pagamento, antes de abrir qualquer app de compra, faça a lista do essencial e separe esse dinheiro. Repita por três meses: é o tempo de o hábito pegar.</p>
+  </Caixa>
+</Artigo>

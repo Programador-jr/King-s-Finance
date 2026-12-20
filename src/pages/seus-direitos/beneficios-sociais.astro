@@ -1,0 +1,101 @@
+---
+// Artigo: guia dos principais benefícios sociais e como pedir.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import CabecalhoArtigo from '../../components/artigo/CabecalhoArtigo.astro';
+import CorpoArtigo from '../../components/artigo/CorpoArtigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import OuvirTexto from '../../components/artigo/OuvirTexto.astro';
+import IndicePagina from '../../components/artigo/IndicePagina.astro';
+import AjudaRapida from '../../components/artigo/AjudaRapida.astro';
+import ContinueLendo from '../../components/artigo/ContinueLendo.astro';
+import AvisoCorrecao from '../../components/artigo/AvisoCorrecao.astro';
+import { regrasVigentes as regras } from '../../data/regras/2026.js';
+import { reais } from '../../lib/formato.js';
+
+const minimo = regras.salarioMinimo.valor;
+const meio = minimo / 2;
+const quarto = minimo / 4;
+const indice = [
+  { id: 'cadunico', texto: 'Comece pelo CadÚnico' },
+  { id: 'beneficios', texto: 'Os principais benefícios' },
+  { id: 'como', texto: 'Como se inscrever' },
+  { id: 'fontes', texto: 'Fontes' },
+];
+const passos = [
+  { titulo: 'Some a renda da família e divida pelo número de pessoas', texto: `Conte todos que moram na casa e dividem as despesas. Se o resultado for até ${reais(meio)} por pessoa (meio salário mínimo de ${regras.ano}), a família pode se inscrever no CadÚnico.` },
+  { titulo: 'Separe os documentos', texto: 'CPF ou título de eleitor de quem vai responder pela família (de preferência uma mulher) e um documento de cada pessoa da casa: CPF, certidão de nascimento ou de casamento, RG ou carteira de trabalho. Leve também um comprovante de endereço, se tiver.' },
+  { titulo: 'Vá ao CRAS ou ao posto do Cadastro Único', texto: 'A inscrição é feita pela prefeitura, de graça. Ligue antes para saber se é preciso agendar. O aplicativo Cadastro Único permite fazer um pré-cadastro.' },
+  { titulo: 'Mantenha o cadastro atualizado', texto: 'Atualize sempre que mudar a renda, o endereço ou as pessoas da casa, e pelo menos a cada dois anos. Cadastro desatualizado pode bloquear benefícios.' },
+];
+const fontes = [
+  { texto: 'Decreto 11.016/2022: Cadastro Único (renda de até meio salário mínimo por pessoa)', link: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/d11016.htm' },
+  { texto: 'Lei 14.601/2023: Programa Bolsa Família (renda de até R$ 218 por pessoa e valores do benefício)', link: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14601.htm' },
+  { texto: 'Lei 8.742/1993 (LOAS), art. 20: Benefício de Prestação Continuada', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8742.htm' },
+  { texto: 'Lei 12.212/2010, com redação da Lei 15.235/2025: Tarifa Social de Energia Elétrica', link: 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm' },
+  { texto: `Limites em reais calculados com o salário mínimo de ${regras.ano} (${reais(minimo)}). Valores do Bolsa Família: conferir no gov.br antes de cada publicação.` },
+];
+---
+<Base titulo="Tenho direito a benefício? CadÚnico, Bolsa Família, BPC e Tarifa Social" descricao="Quem pode pedir os principais benefícios sociais, por onde começar e onde conferir as regras oficiais.">
+  <Trilha itens={[{ texto: 'Seus Direitos', caminho: 'seus-direitos' }, { texto: 'Benefícios sociais' }]} />
+  <CabecalhoArtigo
+    editoria="Seus Direitos" icone="hand-coins" formato="Guia"
+    titulo="Tenho direito a benefício? CadÚnico, Bolsa Família, BPC e Tarifa Social"
+    linhaFina="Benefício social é direito, não favor. A porta de entrada para quase todos é a mesma: o Cadastro Único, feito de graça na prefeitura."
+    atualizado="20/12/2026" leitura={6} />
+
+  <CorpoArtigo>
+    <EmUmaFrase>se a renda da sua família é de até {reais(meio)} por pessoa, inscreva-se no CadÚnico no CRAS da sua cidade: é ele que abre o caminho para o Bolsa Família, a Tarifa Social de energia e outros benefícios.</EmUmaFrase>
+
+    <h2 id="cadunico">Comece pelo CadÚnico</h2>
+    <p>O Cadastro Único é a lista do governo com as famílias de baixa renda. Estar nele <b>não garante</b> nenhum benefício sozinho, mas sem ele quase nenhum benefício pode ser pedido. Podem se inscrever famílias com renda de até meio salário mínimo por pessoa.</p>
+
+    <h2 id="beneficios">Os principais benefícios</h2>
+    <TabelaOnde cabecalho={['Benefício', 'Quem pode receber']} linhas={[
+      ['Bolsa Família', 'Famílias no CadÚnico com renda de até R$ 218 por pessoa. O valor mínimo é de R$ 600 por família, com adicionais por criança, gestante e adolescente.'],
+      ['BPC (Benefício de Prestação Continuada)', `Pessoa idosa de 65 anos ou mais, ou pessoa com deficiência, com renda familiar de até ${reais(quarto)} por pessoa (um quarto do mínimo). Paga um salário mínimo por mês. Não é aposentadoria: não precisa ter contribuído.`],
+      ['Tarifa Social de Energia', 'Famílias no CadÚnico com renda de até meio salário mínimo por pessoa, ou que tenham alguém recebendo o BPC. Dá desconto na conta de luz e, desde a mudança de 2025, conta gratuita até 80 kWh por mês.'],
+    ]} />
+
+    <Caixa tipo="alerta" titulo="Cuidado com golpes">
+      <p>Ninguém cobra para inscrever você no CadÚnico ou para "liberar" benefício. O governo não manda link por mensagem pedindo senha ou pagamento. Na dúvida, vá ao CRAS ou ligue para o 121 (Ministério do Desenvolvimento Social).</p>
+    </Caixa>
+
+    <h2 id="como">Como se inscrever no CadÚnico</h2>
+    <PassoAPasso passos={passos} />
+
+    <Caixa tipo="lei" titulo="O que a lei garante">
+      <ul>
+        <li>O BPC vale <b>um salário mínimo</b> por mês: {reais(minimo)} em {regras.ano} (LOAS, art. 20).</li>
+        <li>O pedido do BPC é feito pelo Meu INSS ou pelo telefone 135, sem intermediário. Exige estar no CadÚnico.</li>
+        <li>Quem está no CadÚnico e tem direito à Tarifa Social deve receber o desconto automaticamente. Se não aparecer na conta, peça à distribuidora de energia.</li>
+      </ul>
+    </Caixa>
+
+    <Caixa tipo="acao" titulo="O que fazer agora">
+      <p>Faça a conta da renda por pessoa da sua casa. Se ficar até {reais(meio)}, ligue para o CRAS mais perto e pergunte como agendar a inscrição no CadÚnico.</p>
+    </Caixa>
+
+    <h2 id="fontes">Fontes</h2>
+    <ListaFontes fontes={fontes} />
+    <AvisoCorrecao />
+
+    <Fragment slot="lateral">
+      <OuvirTexto />
+      <IndicePagina itens={indice} />
+      <AjudaRapida itens={['CRAS da sua cidade', 'Disque 121 (MDS)', 'Meu INSS (135)', 'Defensoria Pública']} />
+    </Fragment>
+  </CorpoArtigo>
+
+  <ContinueLendo itens={[
+    { editoria: 'Seus Direitos', titulo: `Salário mínimo de ${regras.ano}: quanto fica o seu líquido`, caminho: 'seus-direitos/salario-minimo' },
+    { editoria: 'Fechar o Mês', titulo: 'Não fecho o mês: o que pagar primeiro', caminho: 'fechar-o-mes/o-que-pagar-primeiro' },
+    { editoria: 'Seus Direitos', titulo: 'Conta de luz grátis até 80 kWh: como pedir a Tarifa Social', caminho: 'seus-direitos/tarifa-social' },
+  ]} />
+  <LinkEconomy pergunta="Quanto o governo gasta com programas sociais?" complemento="explica o orçamento público." />
+</Base>

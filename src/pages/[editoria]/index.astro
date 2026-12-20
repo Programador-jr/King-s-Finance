@@ -1,0 +1,38 @@
+---
+// Página de cada editoria. "Ferramentas" tem página própria em ferramentas/index.astro.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import CabecalhoSecao from '../../components/layout/CabecalhoSecao.astro';
+import ListaConteudos from '../../components/ui/ListaConteudos.astro';
+import Icone from '../../components/ui/Icone.astro';
+import { url } from '../../lib/url.js';
+import { editorias, daEditoria } from '../../data/conteudos.js';
+
+export function getStaticPaths() {
+  return editorias
+    .filter((e) => e.slug !== 'ferramentas')
+    .map((editoria) => ({ params: { editoria: editoria.slug }, props: { editoria } }));
+}
+
+const { editoria } = Astro.props;
+const itens = daEditoria(editoria.slug);
+const outras = editorias.filter((e) => e.slug !== editoria.slug);
+---
+<Base titulo={editoria.nome} descricao={editoria.descricao}>
+  <Trilha itens={[{ texto: 'Editorias', caminho: '#editorias' }, { texto: editoria.nome }]} />
+  <CabecalhoSecao rotulo="Editoria" icone={editoria.icone} titulo={editoria.nome} apoio={editoria.descricao} />
+
+  <h2 class="titulo-secao">Para ler e usar agora</h2>
+  <ListaConteudos itens={itens} />
+
+  <h2 class="titulo-secao">Outras editorias</h2>
+  <ul class="outras">
+    {outras.map((e) => <li><a href={url(e.slug)}><Icone nome={e.icone as any} />{e.nome}</a></li>)}
+  </ul>
+</Base>
+<style>
+  .outras { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .outras a { display: inline-flex; gap: 8px; align-items: center; border: var(--borda); border-radius: 999px; padding: 8px 14px; background: var(--alto); font-weight: 600; font-size: 15px; }
+  .outras a :global(svg) { color: var(--destaque); }
+  .outras a:hover { background: var(--destaque-claro); }
+</style>

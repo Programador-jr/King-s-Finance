@@ -1,0 +1,129 @@
+---
+// Divisor do salário: o leitor informa quanto entra e quanto custa cada conta; a ferramenta paga as contas
+// na ordem de prioridade e mostra o que fica descoberto. Valores iniciais calculados no build.
+import Caderno from '../ui/Caderno.astro';
+import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
+import { PRIORIDADES, dividirSalario } from '../../lib/calculos/divisor.js';
+import { reais, numeroBr } from '../../lib/formato.js';
+interface Props { rendaInicial: number; gastosIniciais: Record<string, number>; }
+const { rendaInicial, gastosIniciais } = Astro.props;
+const r = dividirSalario(rendaInicial, gastosIniciais);
+const STATUS: Record<string, string> = { pago: 'Coberto', parcial: 'Falta parte', descoberto: 'Descoberto', vazio: '' };
+const niveis = ['', 'Essencial', 'Para trabalhar e cuidar da família', 'Dívidas (negociáveis)', 'O que pode esperar'];
+---
+<section class="app" data-divisor>
+  <Caderno como="form" titulo="Quanto entra e quanto sai" icone="wallet">
+    <div class="lin lin--renda"><label for="dv-renda">Quanto entra no mês (líquido)</label><input id="dv-renda" inputmode="decimal" value={numeroBr(rendaInicial)} /></div>
+    {PRIORIDADES.map((p, i) => (
+      <>
+        {(i === 0 || PRIORIDADES[i - 1].nivel !== p.nivel) && <p class="grupo">{niveis[p.nivel]}</p>}
+        <div class="lin"><label for={`dv-${p.chave}`}>{p.rotulo} <span class="ex">{p.exemplo}</span></label><input id={`dv-${p.chave}`} data-chave={p.chave} inputmode="decimal" value={numeroBr(gastosIniciais[p.chave] ?? 0)} /></div>
+      </>
+    ))}
+    <p class="nota">Exemplo preenchido com a conta da Joana, do "Cabe no meu bolso?" nº 01. Troque pelos seus números.</p>
+  </Caderno>
+
+  <div class="resultado" aria-live="polite">
+    <div class:list={['placar', { 'placar--falta': r.saldo < 0 }]} data-saida="placar">
+      <small data-saida="rotulo">{r.saldo >= 0 ? 'Sobra no mês' : 'Falta no mês'}</small>
+      <b data-saida="saldo">{reais(Math.abs(r.saldo))}</b>
+      <span>Contas: <span data-saida="total">{reais(r.total)}</span> de <span data-saida="renda">{reais(r.renda)}</span></span>
+    </div>
+    <div class="detalhe">
+      <p class="mini">O dinheiro pagando as contas, na ordem de prioridade</p>
+      <ol class="fila" data-saida="fila">
+        {r.itens.filter((i) => i.valor > 0).map((i) => (
+          <li class={`fila__item fila__item--${i.status}`}>
+            <span class="fila__nome">{i.rotulo}</span>
+            <span class="fila__valor">{reais(i.valor)}</span>
+            <span class="fila__barra"><span style={`width:${i.valor ? (i.coberto / i.valor) * 100 : 0}%`}></span></span>
+            <span class="fila__status">{STATUS[i.status]}{i.status === 'parcial' ? `: faltam ${reais(i.falta)}` : ''}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="conselho" data-saida="conselho"></div>
+      <div class="acoes">
+        <button class="bt" type="button" data-imprimir><Icone nome="printer" tamanho={16} /> Imprimir</button>
+        <a class="bt" href={url('fechar-o-mes/o-que-pagar-primeiro')}><Icone nome="book-open" tamanho={16} /> O que pagar primeiro <Icone nome="arrow-right" tamanho={14} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<template id="dv-conselhos">
+  <div data-conselho="essencial"><b>O dinheiro não cobre nem o essencial.</b> Isso não é falta de organização: a renda está abaixo do custo básico da casa. Procure o CRAS da sua cidade para ver se você tem direito a benefícios e à Tarifa Social de energia. <a href={url('seus-direitos/beneficios-sociais')}>Veja quais benefícios existem</a>.</div>
+  <div data-conselho="falta"><b>O essencial está coberto, mas falta dinheiro para o resto.</b> As contas no fim da fila (dívidas e outros gastos) são as que dá para negociar ou adiar. Antes de pegar empréstimo para cobrir o buraco, <a href={url('fechar-o-mes/o-que-pagar-primeiro')}>veja a ordem do que pagar primeiro</a>.</div>
+  <div data-conselho="sobra"><b>A conta fecha.</b> Se puder, separe uma parte do que sobra todo mês para emergências, mesmo que seja pouco. Uma reserva pequena evita o cheque especial e o rotativo do cartão.</div>
+</template>
+
+<script>
+  import { dividirSalario } from '../../lib/calculos/divisor.js';
+  import { lerValor, reais } from '../../lib/formato.js';
+
+  const raiz = document.querySelector('[data-divisor]');
+  if (raiz) {
+    const saida = (nome) => raiz.querySelector(`[data-saida="${nome}"]`);
+    const conselhos = document.getElementById('dv-conselhos');
+    const STATUS = { pago: 'Coberto', parcial: 'Falta parte', descoberto: 'Descoberto' };
+
+    const itemFila = (i) => {
+      const li = document.createElement('li');
+      li.className = `fila__item fila__item--${i.status}`;
+      const parte = (classe, texto) => { const s = document.createElement('span'); s.className = classe; if (texto !== undefined) s.textContent = texto; li.append(s); return s; };
+      parte('fila__nome', i.rotulo);
+      parte('fila__valor', reais(i.valor));
+      const barra = parte('fila__barra');
+      const cheio = document.createElement('span');
+      cheio.style.width = `${(i.coberto / i.valor) * 100}%`;
+      barra.append(cheio);
+      parte('fila__status', `${STATUS[i.status]}${i.status === 'parcial' ? `: faltam ${reais(i.falta)}` : ''}`);
+      return li;
+    };
+
+    const atualizar = () => {
+      const gastos = {};
+      raiz.querySelectorAll('[data-chave]').forEach((el) => { gastos[el.dataset.chave] = lerValor(el.value); });
+      const r = dividirSalario(lerValor(raiz.querySelector('#dv-renda').value), gastos);
+      saida('rotulo').textContent = r.saldo >= 0 ? 'Sobra no mês' : 'Falta no mês';
+      saida('saldo').textContent = reais(Math.abs(r.saldo));
+      saida('total').textContent = reais(r.total);
+      saida('renda').textContent = reais(r.renda);
+      saida('placar').classList.toggle('placar--falta', r.saldo < 0);
+      saida('fila').replaceChildren(...r.itens.filter((i) => i.valor > 0).map(itemFila));
+      const chave = !r.essenciaisCobertos ? 'essencial' : r.saldo < 0 ? 'falta' : 'sobra';
+      saida('conselho').replaceChildren(conselhos.content.querySelector(`[data-conselho="${chave}"]`).cloneNode(true));
+    };
+
+    raiz.addEventListener('input', atualizar);
+    raiz.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+    atualizar();
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .grupo { margin: 14px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--destaque); line-height: 36px; }
+  .lin--renda { font-weight: 600; }
+  .ex { display: block; font-size: 12px; color: var(--suave); line-height: 1.2; }
+  .resultado { border: var(--borda); border-radius: var(--raio); background: var(--alto); overflow: hidden; position: sticky; top: 16px; }
+  .placar { background: var(--destaque); color: #fff; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+  .placar--falta { background: var(--alta); }
+  .placar small { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; opacity: .9; }
+  .placar b { font: 500 clamp(36px, 6vw, 52px) var(--mono); line-height: 1.05; }
+  .placar > span { font-size: 15px; }
+  .detalhe { padding: 18px 22px; }
+  .fila { list-style: none; padding: 0; margin: 8px 0 16px; }
+  .fila :global(.fila__item) { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px dashed var(--linha); font-size: 15px; }
+  .fila :global(.fila__valor) { font: 500 14px var(--mono); text-align: right; }
+  .fila :global(.fila__barra) { grid-column: 1 / -1; height: 8px; background: var(--alta-claro); border-radius: 4px; overflow: hidden; }
+  .fila :global(.fila__barra span) { display: block; height: 100%; background: var(--destaque); }
+  .fila :global(.fila__status) { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--destaque); }
+  .fila :global(.fila__item--parcial .fila__status) { color: var(--ambar); }
+  .fila :global(.fila__item--descoberto .fila__status) { color: var(--alta); }
+  .conselho { font-size: 15px; border-left: 4px solid var(--destaque); padding-left: 12px; }
+  .conselho :global(a) { color: var(--destaque); font-weight: 600; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } .resultado { position: static; } }
+  @media print { .acoes { display: none; } .resultado { position: static; } }
+</style>

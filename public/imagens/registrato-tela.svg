@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-label="Ilustração da tela de entrada do Registrato no site oficial bcb.gov.br">
+  <defs>
+    <style>
+      .sans { font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif; }
+      .disp { font-family: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif; }
+      .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+    </style>
+  </defs>
+
+  <!-- Fundo suave -->
+  <rect width="800" height="400" fill="#eef2f7" />
+
+  <!-- Sombra sólida da janela -->
+  <rect x="46" y="30" width="714" height="346" rx="10" fill="#1d4e89" opacity="0.18" />
+
+  <!-- Janela do navegador -->
+  <rect x="40" y="24" width="714" height="346" rx="10" fill="#ffffff" stroke="#12201d" stroke-width="2" />
+
+  <!-- Barra superior do navegador -->
+  <path d="M40 34a10 10 0 0 1 10-10h694a10 10 0 0 1 10 10v34H40V34z" fill="#fbfaf6" stroke="#12201d" stroke-width="2" />
+  <circle cx="62" cy="46" r="5" fill="#dfe2dc" stroke="#9aa8a4" stroke-width="1" />
+  <circle cx="80" cy="46" r="5" fill="#dfe2dc" stroke="#9aa8a4" stroke-width="1" />
+  <circle cx="98" cy="46" r="5" fill="#dfe2dc" stroke="#9aa8a4" stroke-width="1" />
+
+  <!-- Barra de endereço -->
+  <rect x="122" y="33" width="496" height="26" rx="6" fill="#ffffff" stroke="#9aa8a4" stroke-width="1.2" />
+  <!-- Cadeado -->
+  <g transform="translate(133, 39)" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="6" width="8" height="6" rx="1.2" />
+    <path d="M4 6V4a2 2 0 0 1 4 0v2" />
+  </g>
+  <text x="150" y="50" class="mono" font-size="11.5" fill="#4d5d59">https://www.<tspan fill="#1d4e89" font-weight="600">bcb.gov.br</tspan>/cidadaniafinanceira/registrato</text>
+
+  <!-- Selo Site oficial -->
+  <rect x="630" y="34" width="106" height="24" rx="12" fill="#e6eef8" stroke="#1d4e89" stroke-width="1.2" />
+  <text x="683" y="50" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1d4e89">Site oficial</text>
+
+  <!-- Cabeçalho do portal -->
+  <rect x="66" y="88" width="38" height="38" rx="8" fill="#e6eef8" stroke="#1d4e89" stroke-width="1.5" />
+  <g transform="translate(75, 97)" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 18h16M4 18V9m4 9V9m4 9V9m4 9V9M1 9l9-6 9 6" />
+  </g>
+  <text x="116" y="102" class="sans" font-size="11" font-weight="600" letter-spacing="0.06em" fill="#4d5d59">BANCO CENTRAL DO BRASIL</text>
+  <text x="116" y="124" class="disp" font-size="22" font-weight="700" fill="#12201d">Registrato</text>
+  <line x1="66" y1="140" x2="728" y2="140" stroke="#dfe2dc" stroke-width="1.5" />
+
+  <!-- Card esquerdo: Acesso gov.br -->
+  <rect x="66" y="156" width="318" height="164" rx="8" fill="#fbfaf6" stroke="#1d4e89" stroke-width="1.8" />
+  <text x="86" y="182" class="sans" font-size="11" font-weight="600" letter-spacing="0.08em" fill="#1d4e89">PASSO 1 · ENTRADA</text>
+  <text x="86" y="206" class="disp" font-size="18" font-weight="700" fill="#12201d">Acesso gratuito</text>
+  <text x="86" y="227" class="sans" font-size="13" fill="#4d5d59">Use sua conta gov.br nível prata ou ouro</text>
+  <text x="86" y="245" class="sans" font-size="13" fill="#4d5d59">para consultar seus relatórios.</text>
+
+  <!-- Botão Entrar com gov.br -->
+  <rect x="86" y="264" width="214" height="38" rx="8" fill="#1d4e89" />
+  <text x="193" y="288" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#ffffff">Entrar com gov.br</text>
+
+  <!-- Card direito: Relatório SCR -->
+  <rect x="404" y="156" width="324" height="164" rx="8" fill="#ffffff" stroke="#12201d" stroke-width="1.5" />
+  <text x="424" y="182" class="sans" font-size="11" font-weight="600" letter-spacing="0.08em" fill="#4d5d59">PASSO 2 · RELATÓRIO</text>
+  <text x="424" y="206" class="disp" font-size="17" font-weight="700" fill="#12201d">Empréstimos e Financiamentos</text>
+
+  <!-- Itens do relatório -->
+  <g class="sans" font-size="13" fill="#12201d">
+    <circle cx="432" cy="233" r="7" fill="#e6eef8" />
+    <path d="M428.5 233l2.2 2.2 4.8-4.8" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="447" y="237">Bancos e financeiras onde você deve</text>
+
+    <circle cx="432" cy="261" r="7" fill="#e6eef8" />
+    <path d="M428.5 261l2.2 2.2 4.8-4.8" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="447" y="265">Valores em dia e em atraso (SCR)</text>
+
+    <circle cx="432" cy="289" r="7" fill="#e6eef8" />
+    <path d="M428.5 289l2.2 2.2 4.8-4.8" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="447" y="293">Consulta grátis, sem intermediários</text>
+  </g>
+
+  <!-- Rodapé educativo -->
+  <text x="397" y="348" text-anchor="middle" class="sans" font-size="12" fill="#4d5d59">Confira sempre o endereço <tspan font-weight="600" fill="#12201d">bcb.gov.br</tspan> antes de digitar sua senha.</text>
+</svg>

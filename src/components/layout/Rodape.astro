@@ -1,12 +1,19 @@
 ---
 // Rodapé do site.
-const links = ['Princípios editoriais', 'Correções', 'Independência', 'Glossário'];
+import { url } from '../../lib/url.js';
+const links = [
+  { texto: 'Princípios editoriais', caminho: 'sobre#principios' },
+  { texto: 'Correções', caminho: 'sobre#correcoes' },
+  { texto: 'Independência', caminho: 'sobre#independencia' },
+  { texto: 'Glossário', caminho: 'glossario' },
+];
 ---
 <footer class="rodape">
   <span>King's Finance · família King's Newsletter</span>
-  <nav aria-label="Institucional">{links.map((l) => <a href="#">{l}</a>)}</nav>
+  <nav aria-label="Institucional">{links.map((l) => <a href={url(l.caminho)}>{l.texto}</a>)}</nav>
 </footer>
 <style>
   .rodape { font-size: 13px; color: var(--suave); padding: 24px 0 40px; display: flex; gap: 8px 18px; flex-wrap: wrap; justify-content: space-between; }
   nav { display: flex; gap: 14px; flex-wrap: wrap; }
+  a:hover { color: var(--destaque); }
 </style>

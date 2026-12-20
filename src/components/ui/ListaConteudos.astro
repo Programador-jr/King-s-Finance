@@ -1,0 +1,37 @@
+---
+// Lista de conteúdos em cartões (editorias, ferramentas, busca). Títulos em "emBreve" aparecem tracejados, sem link.
+import Icone from './Icone.astro';
+import { url } from '../../lib/url.js';
+import { editoriaPorSlug } from '../../data/conteudos.js';
+interface Props { itens: any[]; emBreve?: string[]; colunas?: 2 | 3; }
+const { itens, emBreve = [], colunas = 2 } = Astro.props;
+const rotulo = (c: any) => [c.formato, editoriaPorSlug[c.editorias[0]]?.nome].filter((t, i, l) => t && l.indexOf(t) === i).join(' · ');
+---
+<ul class:list={['cartoes', `cartoes--${colunas}`]}>
+  {itens.map((c) => (
+    <li>
+      <a class="cartao" href={url(c.caminho)}>
+        <span class="cartao__icone"><Icone nome={c.icone} tamanho={22} /></span>
+        <span class="cartao__texto"><span class="mini">{rotulo(c)}</span><b>{c.titulo}</b><span class="cartao__resumo">{c.resumo}</span></span>
+      </a>
+    </li>
+  ))}
+  {emBreve.map((t) => (
+    <li><div class="cartao cartao--breve"><span class="cartao__icone"><Icone nome="calendar-days" tamanho={22} /></span><span class="cartao__texto"><span class="mini">Em breve</span><b>{t}</b></span></div></li>
+  ))}
+</ul>
+<style>
+  .cartoes { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .cartoes--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartoes--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cartao { height: 100%; display: flex; align-items: center; gap: 14px; border: var(--borda); border-radius: var(--raio); background: var(--alto); padding: 16px; }
+  a.cartao:hover { box-shadow: var(--sombra-solida); }
+  a.cartao:hover b { color: var(--destaque); }
+  .cartao__icone { width: 44px; height: 44px; border: var(--borda); border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--destaque); }
+  .cartao__texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .cartao b { font-family: var(--display); font-size: 18px; line-height: 1.2; }
+  .cartao__resumo { color: var(--suave); font-size: 14px; }
+  .cartao--breve { border-style: dashed; color: var(--suave); }
+  .cartao--breve .cartao__icone { border-style: dashed; color: var(--suave); }
+  @media (max-width: 900px) { .cartoes--2, .cartoes--3 { grid-template-columns: minmax(0, 1fr); } }
+</style>

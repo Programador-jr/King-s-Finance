@@ -9,7 +9,7 @@ import { geladeira as caso } from '../../data/cabe/geladeira.js';
 ---
 <h2 class="titulo-secao">Cabe no meu bolso?<small>Situações reais, com a conta feita a partir do salário líquido.</small></h2>
 <article class="destaque">
-  <Foto descricao={caso.foto} proporcao="auto" />
+  <Foto descricao={caso.foto} src={caso.fotoSrc && url(caso.fotoSrc)} proporcao="auto" />
   <div class="destaque__texto">
     <span class="mini">{caso.faixa} · {caso.persona.cidade}</span>
     <h3><a href={url(`cabe-no-meu-bolso/${caso.slug}`)}>{caso.tituloCurto}</a></h3>

@@ -1,0 +1,106 @@
+---
+// Artigo: checklist da demissão — rescisão, FGTS e seguro-desemprego.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import CabecalhoArtigo from '../../components/artigo/CabecalhoArtigo.astro';
+import CorpoArtigo from '../../components/artigo/CorpoArtigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import OuvirTexto from '../../components/artigo/OuvirTexto.astro';
+import IndicePagina from '../../components/artigo/IndicePagina.astro';
+import AjudaRapida from '../../components/artigo/AjudaRapida.astro';
+import ContinueLendo from '../../components/artigo/ContinueLendo.astro';
+import AvisoCorrecao from '../../components/artigo/AvisoCorrecao.astro';
+
+const indice = [
+  { id: 'recebe', texto: 'O que você recebe' },
+  { id: 'checklist', texto: 'Checklist dos primeiros dias' },
+  { id: 'seguro', texto: 'Seguro-desemprego' },
+  { id: 'fontes', texto: 'Fontes' },
+];
+const checklist = [
+  { titulo: 'Guarde o aviso de demissão e anote a data', texto: 'É a partir dela que correm os prazos. Peça o aviso por escrito e assine só se concordar com o que está escrito (pode anotar "recebi em" com a data).' },
+  { titulo: 'Confira o termo de rescisão (TRCT) linha por linha', texto: 'Veja se estão lá o saldo de salário, o aviso prévio, o 13º proporcional e as férias com o adicional de 1/3. Compare com a tabela acima.' },
+  { titulo: 'Cobre o pagamento em até 10 dias', texto: 'A empresa tem até <b>10 dias corridos</b> depois do fim do contrato para pagar a rescisão. Se atrasar, deve pagar multa de um salário.' },
+  { titulo: 'Confira o FGTS no aplicativo', texto: 'No app FGTS, veja se todos os depósitos foram feitos e se a multa de 40% foi depositada. Faltou depósito? Procure o sindicato ou a Superintendência Regional do Trabalho.' },
+  { titulo: 'Peça o seguro-desemprego entre o 7º e o 120º dia', texto: 'O pedido é gratuito, pelo aplicativo ou site da Carteira de Trabalho Digital (gov.br) ou no posto do Sine.' },
+];
+const fontes = [
+  { texto: 'CLT (Decreto-Lei 5.452/1943), arts. 477 e 484-A: prazo de pagamento da rescisão, multa por atraso e demissão por acordo', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+  { texto: 'Lei 12.506/2011: aviso prévio de 30 dias mais 3 dias por ano trabalhado, até 90 dias', link: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' },
+  { texto: 'Lei 8.036/1990, art. 18: multa de 40% do FGTS na demissão sem justa causa', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
+  { texto: 'Lei 7.998/1990, com redação da Lei 13.134/2015: requisitos do seguro-desemprego', link: 'https://www.planalto.gov.br/ccivil_03/leis/l7998.htm' },
+  { texto: 'Codefat, Resolução 467/2005: pedido do seguro-desemprego do 7º ao 120º dia após a demissão' },
+  { texto: 'Lei 13.932/2019: saque-aniversário do FGTS' },
+];
+---
+<Base titulo="Fui demitido(a): checklist da rescisão, FGTS e seguro-desemprego" descricao="O que você tem a receber em cada tipo de demissão, os prazos que a empresa precisa cumprir e como pedir o seguro-desemprego.">
+  <Trilha itens={[{ texto: 'Seus Direitos', caminho: 'seus-direitos' }, { texto: 'Fui demitido(a)' }]} />
+  <CabecalhoArtigo
+    editoria="Seus Direitos" icone="briefcase-business" formato="Checklist"
+    titulo="Fui demitido(a): checklist da rescisão, FGTS e seguro-desemprego"
+    linhaFina="Respire. Os seus direitos dependem do tipo de demissão, e alguns prazos começam a contar já. Veja o que conferir nos primeiros dias."
+    atualizado="20/12/2026" leitura={7} />
+
+  <CorpoArtigo>
+    <EmUmaFrase>na demissão sem justa causa você recebe a rescisão em até 10 dias, saca o FGTS com multa de 40% e pode pedir o seguro-desemprego entre o 7º e o 120º dia.</EmUmaFrase>
+
+    <h2 id="recebe">O que você recebe em cada tipo de demissão</h2>
+    <TabelaOnde cabecalho={['Tipo de demissão', 'O que você recebe']} linhas={[
+      ['Sem justa causa (a empresa mandou embora)', 'Saldo de salário, aviso prévio, 13º proporcional, férias vencidas e proporcionais com 1/3, saque do FGTS com multa de 40% e direito ao seguro-desemprego.'],
+      ['Acordo entre você e a empresa', 'Saldo de salário, metade do aviso prévio indenizado, 13º e férias, multa de 20% do FGTS e saque de até 80% do saldo. Não dá direito ao seguro-desemprego.'],
+      ['Pedido de demissão (você saiu)', 'Saldo de salário, 13º proporcional e férias com 1/3. Não saca o FGTS, não tem multa nem seguro-desemprego. Você deve cumprir ou pagar o aviso.'],
+      ['Justa causa', 'Saldo de salário e férias vencidas com 1/3. Se discordar do motivo, procure o sindicato ou a Defensoria Pública.'],
+    ]} />
+    <p><b>Aviso prévio:</b> são 30 dias, mais 3 dias por ano completo trabalhado na empresa, até o limite de 90 dias. Se a empresa não quiser que você trabalhe no aviso, ela paga esses dias (aviso indenizado).</p>
+
+    <Caixa tipo="alerta" titulo="Fez o saque-aniversário do FGTS?">
+      <p>Quem aderiu ao saque-aniversário e é demitido sem justa causa recebe a multa de 40%, mas <b>não saca o saldo</b> da conta. O valor fica guardado ou garante empréstimos que você tenha feito com ele.</p>
+    </Caixa>
+
+    <h2 id="checklist">Checklist dos primeiros dias</h2>
+    <PassoAPasso passos={checklist} />
+
+    <h2 id="seguro">Seguro-desemprego</h2>
+    <p>Tem direito quem foi demitido sem justa causa e trabalhou com carteira assinada por pelo menos:</p>
+    <ul>
+      <li><b>12 meses</b> nos últimos 18 meses, no primeiro pedido;</li>
+      <li><b>9 meses</b> nos últimos 12 meses, no segundo pedido;</li>
+      <li><b>6 meses</b> seguidos antes da demissão, a partir do terceiro pedido.</li>
+    </ul>
+    <p>São de 3 a 5 parcelas, conforme o tempo trabalhado, e nenhuma é menor que o salário mínimo.</p>
+
+    <Caixa tipo="lei" titulo="O que a lei garante">
+      <ul>
+        <li>A rescisão deve ser paga em até <b>10 dias corridos</b> depois do fim do contrato. Atrasou, a empresa paga multa no valor de um salário (CLT, art. 477).</li>
+        <li>Na demissão sem justa causa, a empresa deposita multa de <b>40% sobre todo o FGTS</b> do contrato (Lei 8.036/1990).</li>
+        <li>Ninguém pode cobrar para dar entrada no seguro-desemprego. O serviço é gratuito.</li>
+      </ul>
+    </Caixa>
+
+    <Caixa tipo="acao" titulo="O que fazer agora">
+      <p>Separe a carteira de trabalho, o aviso de demissão e o termo de rescisão. Anote no calendário duas datas: o 10º dia depois da saída (prazo do pagamento) e o 7º dia (quando já pode pedir o seguro-desemprego).</p>
+    </Caixa>
+
+    <h2 id="fontes">Fontes</h2>
+    <ListaFontes fontes={fontes} />
+    <AvisoCorrecao />
+
+    <Fragment slot="lateral">
+      <OuvirTexto />
+      <IndicePagina itens={indice} />
+      <AjudaRapida itens={['Sindicato da categoria', 'Superintendência Regional do Trabalho', 'Defensoria Pública', 'Sine']} />
+    </Fragment>
+  </CorpoArtigo>
+
+  <ContinueLendo itens={[
+    { editoria: 'Fechar o Mês', titulo: 'Não fecho o mês: o que pagar primeiro', caminho: 'fechar-o-mes/o-que-pagar-primeiro' },
+    { editoria: 'Seus Direitos', titulo: 'Tenho direito a benefício? CadÚnico, Bolsa Família, BPC e Tarifa Social', caminho: 'seus-direitos/beneficios-sociais' },
+    { editoria: 'Ferramentas', titulo: 'Calculadora de rescisão', caminho: 'ferramentas/calculadora-de-rescisao' },
+  ]} />
+  <LinkEconomy pergunta="O desemprego está subindo ou caindo?" complemento="explica os números do mercado de trabalho." />
+</Base>

@@ -1,0 +1,60 @@
+---
+// Sobre: princípios editoriais, independência, correções e contato com a redação.
+import Base from '../layouts/Base.astro';
+import Trilha from '../components/layout/Trilha.astro';
+import CabecalhoSecao from '../components/layout/CabecalhoSecao.astro';
+import Caixa from '../components/ui/Caixa.astro';
+
+const principios = [
+  ['Realidade antes de receita', 'Toda orientação parte de uma renda e de um custo de vida reais. Se a conta não fecha, o texto diz isso com clareza.'],
+  ['Sem culpa, sem sermão', 'A falta de dinheiro não é tratada como falha moral.'],
+  ['Nenhuma promessa de enriquecimento', 'Não prometemos renda extra garantida, "liberdade financeira" nem resultados rápidos.'],
+  ['Número com fonte e data', 'Todo valor (salário mínimo, alíquota, benefício, taxa) traz a fonte oficial e a data de referência.'],
+  ['Direito antes de produto', 'Antes de qualquer solução paga, mostramos o que a lei garante e os caminhos gratuitos: Procon, Defensoria Pública, consumidor.gov.br, Registrato e CadÚnico.'],
+  ['Um passo concreto em cada conteúdo', 'Todo texto termina com uma ação possível hoje, mesmo que pequena.'],
+  ['Linguagem simples', 'Frases curtas, voz ativa e termos técnicos explicados na primeira menção.'],
+  ['Independência comercial', 'Sem afiliados de crédito, cartão, empréstimo, consignado ou apostas.'],
+  ['Atualização e correção públicas', 'Conteúdos têm data de atualização e aviso de correção na própria página. Regras que mudam todo ano entram num calendário de revisão.'],
+  ['Acessível para quem tem pouco dado e pouco tempo', 'Páginas leves, leitura no celular, versão em áudio e material para imprimir.'],
+];
+---
+<Base titulo="Sobre a King's Finance" descricao="Princípios editoriais, independência comercial e política de correções da King's Finance.">
+  <Trilha itens={[{ texto: 'Sobre' }]} />
+  <CabecalhoSecao rotulo="Institucional" icone="info" titulo="Dinheiro de verdade, para a vida real" apoio="A King's Finance é a vertical de educação financeira da família King's Newsletter, feita para quem vive de salário: de um salário mínimo a cerca de R$ 3.000 por mês." />
+
+  <div class="texto">
+    <h2 class="titulo-secao" id="missao">Missão</h2>
+    <p>Ajudar brasileiros que vivem de salário a administrar a renda com dignidade, sair do sufoco das dívidas, conhecer seus direitos e tomar decisões financeiras melhores, com informação simples, honesta e verificável.</p>
+    <p>A King's Economy explica a economia. A King's Finance mostra o que fazer com o seu dinheiro no dia a dia.</p>
+
+    <h2 class="titulo-secao" id="principios">Princípios editoriais</h2>
+    <ol class="principios">
+      {principios.map(([t, d]) => <li><b>{t}.</b> {d}</li>)}
+    </ol>
+
+    <h2 class="titulo-secao" id="independencia">Independência</h2>
+    <p>A King's Finance não recebe comissão por indicação de produto financeiro. Não temos parceria com bancos, financeiras, lojas, operadoras de cartão ou casas de apostas, e não recomendamos produto financeiro específico de forma comercial.</p>
+    <p>Se um dia houver qualquer parceria, ela será sinalizada no próprio conteúdo e não vai interferir na escolha dos temas nem nas conclusões.</p>
+    <p>Quando indicamos uma ferramenta gratuita de organização, como o <a href="https://myfinance.shardweb.app/">MyFinance</a>, é porque ela ajuda o leitor a acompanhar as próprias contas. Ferramentas assim não concedem crédito e não mudam as nossas conclusões.</p>
+    <Caixa tipo="padrao" titulo="O que não fazemos">
+      <ul>
+        <li>Sugerir apostas, "trading", pirâmides ou renda passiva como saída para dívidas.</li>
+        <li>Sugerir empréstimo para pagar dívida sem comparar o Custo Efetivo Total (CET) e os riscos.</li>
+        <li>Expor pessoas reais nas simulações. Os personagens do "Cabe no meu bolso?" são fictícios.</li>
+        <li>Dar orientação jurídica individual. Nesses casos, indicamos a Defensoria Pública, o sindicato ou um advogado.</li>
+      </ul>
+    </Caixa>
+
+    <h2 class="titulo-secao" id="correcoes">Correções</h2>
+    <p>Errou um número, uma data ou uma regra? A gente corrige e avisa no fim da página corrigida o que mudou e em que data.</p>
+    <p>Para apontar um erro, escreva para a redação pelos canais de contato da King's Newsletter em <a href="https://kingsnewsletter.com">kingsnewsletter.com</a>, dizendo em qual página está o problema.</p>
+  </div>
+</Base>
+<style>
+  .texto { max-width: 760px; }
+  .texto p { margin: 0 0 16px; }
+  .texto a { color: var(--destaque); font-weight: 600; }
+  .titulo-secao { scroll-margin-top: 12px; }
+  .principios { padding-left: 22px; margin: 0; }
+  .principios li { margin-bottom: 10px; }
+</style>

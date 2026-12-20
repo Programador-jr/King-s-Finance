@@ -1,0 +1,64 @@
+---
+// Artigo: Pix parcelado e "compre agora, pague depois".
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import Caderno from '../../components/ui/Caderno.astro';
+import { url } from '../../lib/url.js';
+import { compararParcelamento } from '../../lib/calculos/parcelado.js';
+import { reais, percentual } from '../../lib/formato.js';
+
+// Exemplo ilustrativo: celular de R$ 900 no Pix à vista ou 6 x R$ 175 parcelado.
+const ex = compararParcelamento({ aVista: 900, parcela: 175, parcelas: 6 });
+const taxa = (t: number) => percentual(Math.round(t * 10000) / 10000);
+---
+<Artigo
+  titulo='Pix parcelado e "compre agora, pague depois": quanto custam' descricao="Pix parcelado, Pix Garantido e 'compre agora, pague depois' (BNPL) são crédito. Veja como calcular os juros e o que conferir antes de aceitar."
+  editoria="compra-certa" formato="Explicador" icone="trending-up" trilha="Pix parcelado"
+  tituloLongo='Pix parcelado e "compre agora, pague depois": quanto custam'
+  linhaFina="Parece Pix, mas é empréstimo. Quem paga a loja na hora é o banco ou a empresa de crédito, e você devolve em parcelas, com juros."
+  leitura={4}
+  indice={[{ id: 'o-que-e', texto: 'O que é' }, { id: 'conta', texto: 'A conta' }, { id: 'conferir', texto: 'O que conferir' }]}
+  ajuda={['Procon', 'consumidor.gov.br', 'Banco Central (bcb.gov.br)']}
+  fontes={[
+    { texto: 'Código de Defesa do Consumidor, art. 52: no crédito, devem ser informados preço à vista, juros, acréscimos, número de parcelas e total a pagar', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm' },
+    { texto: 'Banco Central: regras do Pix e das modalidades de crédito associadas, publicadas no site do BC', link: 'https://www.bcb.gov.br/estabilidadefinanceira/pix' },
+    { texto: 'Exemplo ilustrativo. Taxa embutida calculada pela fórmula de parcelas iguais (tabela Price).' },
+  ]}
+  continuar={[
+    { editoria: 'Ferramentas', titulo: 'À vista ou parcelado', caminho: 'ferramentas/a-vista-ou-parcelado' },
+    { editoria: 'Cabe no meu bolso?', titulo: 'A geladeira quebrou. Dá para comprar outra em 12 vezes?', caminho: 'cabe-no-meu-bolso/geladeira-12-vezes' },
+    { editoria: 'Ferramentas', titulo: 'Simulador de dívidas', caminho: 'ferramentas/simulador-de-dividas' },
+  ]}
+  economy={{ pergunta: 'Por que todo mundo quer vender parcelado?', complemento: 'explica o crédito ao consumidor.' }}>
+
+  <EmUmaFrase>Pix parcelado e "compre agora, pague depois" são formas de crédito: compare sempre o total das parcelas com o preço à vista e peça o Custo Efetivo Total antes de aceitar.</EmUmaFrase>
+
+  <h2 id="o-que-e">O que é</h2>
+  <p>No <b>Pix parcelado</b>, o banco paga a loja na hora pelo Pix e você devolve o dinheiro ao banco em parcelas. No <b>"compre agora, pague depois"</b> (em inglês, <i>buy now, pay later</i>), uma empresa de crédito faz o mesmo papel dentro do site ou do app da loja.</p>
+  <p>Para quem vende, o dinheiro entra à vista. Para você, é um empréstimo, com juros, IOF e, às vezes, tarifas. E a parcela atrasada gera multa e pode negativar o seu nome.</p>
+
+  <h2 id="conta">A conta</h2>
+  <Caderno titulo="Celular de R$ 900" icone="calculator">
+    <div class="lin"><span>No Pix, à vista</span><b>{reais(ex.aVista)}</b></div>
+    <div class="lin"><span>6 parcelas de R$ 175</span><b>{reais(ex.totalParcelado)}</b></div>
+    <div class="lin"><span>Taxa ao mês</span><b>{taxa(ex.taxaMensal)}</b></div>
+    <div class="total"><span>Você paga a mais</span><b>{reais(ex.juros)}</b></div>
+    <p class="nota">Exemplo ilustrativo. Faça a conta com a oferta que você recebeu na ferramenta "À vista ou parcelado".</p>
+  </Caderno>
+  <p>Na <a href={url('ferramentas/a-vista-ou-parcelado')}>ferramenta À vista ou parcelado</a>, coloque o preço no Pix e as parcelas oferecidas para ver a taxa escondida.</p>
+
+  <h2 id="conferir">O que conferir antes de aceitar</h2>
+  <ul>
+    <li><b>O Custo Efetivo Total (CET)</b> ao mês e ao ano. A loja e o banco são obrigados a informar.</li>
+    <li><b>Quem é o credor:</b> a dívida é com o banco ou a financeira, não com a loja.</li>
+    <li><b>O que acontece se atrasar:</b> multa, juros de mora e risco de negativação.</li>
+    <li><b>Quantas parcelas você já tem:</b> várias parcelas pequenas, em apps diferentes, somam um valor grande.</li>
+  </ul>
+  <Caixa tipo="alerta" titulo="Golpe do Pix parcelado">
+    <p>Desconfie de mensagens que oferecem "Pix parcelado sem análise" com pagamento de taxa antecipada. Banco sério não cobra para liberar crédito.</p>
+  </Caixa>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Antes da próxima compra parcelada, pergunte o preço à vista no Pix e o CET do parcelamento. Se a diferença for grande, junte o dinheiro por um ou dois meses ou procure uma opção mais barata.</p>
+  </Caixa>
+</Artigo>

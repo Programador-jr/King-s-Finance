@@ -1,0 +1,51 @@
+---
+// Ferramenta: calculadora de 13º e férias.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import CalculadoraDecimoFerias from '../../components/ferramentas/CalculadoraDecimoFerias.astro';
+import PerguntasFrequentes from '../../components/ferramentas/PerguntasFrequentes.astro';
+import { regrasVigentes as regras } from '../../data/regras/2026.js';
+import { url } from '../../lib/url.js';
+
+const perguntas = [
+  { pergunta: 'Por que a 2ª parcela do 13º é menor que a 1ª?', resposta: 'Porque o INSS do 13º inteiro é descontado de uma vez, na 2ª parcela. A 1ª parcela vem sem desconto.' },
+  { pergunta: 'Vale a pena vender 10 dias de férias?', resposta: 'O abono entra no bolso sem INSS, então rende um pouco mais. Mas descanso também é saúde. Se o dinheiro for para quitar uma dívida cara, pode compensar.' },
+  { pergunta: 'Trabalhei só parte do ano. Recebo 13º?', resposta: 'Sim, proporcional: 1/12 do salário para cada mês com 15 dias ou mais de trabalho.' },
+  { pergunta: 'Hora extra e adicional entram na conta?', resposta: 'Entram, pela média do ano. Esta calculadora usa só o salário fixo. Se você recebe variáveis, o valor real tende a ser maior.' },
+];
+const fontes = [
+  { texto: 'Lei 4.090/1962 e Lei 4.749/1965: 13º salário, 1ª parcela até 30/11 e 2ª até 20/12' },
+  { texto: 'Constituição Federal, art. 7º, XVII: férias com pelo menos 1/3 a mais', link: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+  { texto: 'CLT, arts. 143 (abono de até 1/3 das férias) e 145 (pagamento 2 dias antes)', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+  { texto: `${regras.inss.fonte}` },
+  { texto: `Limite de isenção do IR de R$ 5.000: ${regras.impostoDeRenda.fonte}` },
+];
+---
+<Base titulo="Calculadora de 13º e férias" descricao="Quanto você recebe de 13º salário (1ª e 2ª parcela) e de férias com 1/3, com o INSS de 2026 descontado.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: '13º e férias' }]} />
+  <CabecalhoFerramenta icone="calendar-days" ano={regras.ano} titulo="Calculadora de 13º e férias" apoio="Coloque o salário e veja quanto cai na conta em cada parcela do 13º e nas férias, já com o INSS descontado." />
+  <CalculadoraDecimoFerias salario={regras.salarioMinimo.valor} regras={regras} />
+  <div class="duas">
+    <section>
+      <h2 class="titulo-secao">Como calculamos</h2>
+      <p>O <b>13º</b> é 1/12 do salário por mês trabalhado. A 1ª parcela é metade, sem desconto. Na 2ª, sai o INSS calculado sobre o 13º inteiro, faixa por faixa.</p>
+      <p>Nas <b>férias</b>, você recebe o salário dos dias de descanso mais 1/3. O INSS incide sobre os dois. Se vender dias, o abono e o 1/3 dele vêm sem INSS.</p>
+      <Caixa tipo="padrao" titulo="Antes de gastar">
+        <p>O 13º chega quando janeiro já está batendo na porta. Separe uma parte para IPTU, IPVA e material escolar. <a href={url('casa-e-familia/janeiro-no-bolso')}>Veja como se preparar para janeiro</a>.</p>
+      </Caixa>
+    </section>
+    <PerguntasFrequentes perguntas={perguntas} />
+  </div>
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+  <LinkEconomy pergunta="Por que o 13º movimenta tanto a economia?" complemento="explica o consumo de fim de ano." />
+</Base>
+<style>
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+  .duas a { color: var(--destaque); font-weight: 600; }
+  @media (max-width: 900px) { .duas { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

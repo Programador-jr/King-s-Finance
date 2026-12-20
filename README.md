@@ -23,10 +23,11 @@ src/
   layouts/Base.astro           layout comum (topo, newsletter, rodapé)
   pages/                       uma página por arquivo
     index.astro                início
-    ferramentas/salario-liquido.astro
-    dividas-e-credito/nome-negativado.astro
-    cabe-no-meu-bolso/geladeira-12-vezes.astro
-    404.astro
+    [editoria]/index.astro     página de cada editoria (gerada a partir de data/conteudos.js)
+    ferramentas/               índice + salário líquido, divisor do salário, à vista ou parcelado, checklist anti-golpe
+    cabe-no-meu-bolso/         índice da série + edições
+    fechar-o-mes/, dividas-e-credito/, seus-direitos/, banco-e-seguranca/   artigos
+    buscar.astro, glossario.astro, sobre.astro, 404.astro
   components/
     layout/                    Topo, Trilha, Newsletter, Rodape, LinkEconomy
     ui/                        Caderno, Selo, Caixa, Foto, Icone, ListaFontes...
@@ -35,11 +36,14 @@ src/
     cabe/                      blocos do "Cabe no meu bolso?"
     ferramentas/               calculadora de salário e blocos de apoio
   data/
+    conteudos.js               catálogo de tudo o que está publicado (editorias, ferramentas, busca)
+    glossario.js               termos do glossário
     regras/2026.js             salário mínimo, faixas do INSS, VT, IR (com fonte)
     cabe/geladeira.js          dados do "Cabe no meu bolso?" nº 01
     inicio.js                  listas da página inicial
   lib/
-    calculos/                  funções puras (salário, juros, veredito)
+    calculos/                  funções puras (salário, juros, parcelado, divisor, veredito)
+    golpe.js                   perguntas e leitura do checklist anti-golpe
     formato.js                 reais, leitura de valores em pt-BR
 server/index.js                servidor Express
 tests/                         testes das contas
@@ -47,6 +51,8 @@ docs/                          proposta do produto
 ```
 
 As contas ficam em `src/lib/calculos/` e são as mesmas usadas no build, no navegador e nos testes.
+
+Ao publicar uma página nova, acrescente-a em `src/data/conteudos.js`: é dali que saem as páginas de editoria, o índice de ferramentas, o índice do "Cabe no meu bolso?" e a busca.
 
 ## Comandos
 
@@ -65,8 +71,9 @@ O servidor usa a variável `PORT` (padrão 3000), redireciona `/` para `/finance
 ## Avisos
 
 - Conteúdo, personagem e datas do calendário são **exemplos** para validar o design. Os números das regras de 2026 precisam ser conferidos nas publicações oficiais antes de ir ao ar, e revisados quando as regras de 2027 forem publicadas.
-- O formulário da newsletter ainda **não está ligado** a nenhum serviço de inscrição.
-- Links para páginas que ainda não existem aparecem como "em breve".
+- Os artigos citam leis e regras (CLT, FGTS, seguro-desemprego, CadÚnico, Bolsa Família, BPC, Tarifa Social, MED do Pix, superendividamento). A redação precisa conferir cada número e prazo nas fontes oficiais antes de ir ao ar.
+- O formulário da newsletter ainda **não está ligado** a nenhum serviço de inscrição: ele valida o e-mail e avisa o leitor que as inscrições abrem em breve, sem guardar nada.
+- Pautas que ainda não existem aparecem como "em breve", sem link.
 
 ## Deploy na Vercel
 

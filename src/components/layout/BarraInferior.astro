@@ -1,0 +1,61 @@
+---
+// Barra de navegação inferior (só no celular), no mesmo formato da King's Newsletter:
+// quatro atalhos e o botão central "Explorar", que abre o menu completo (#menu-completo, em Topo.astro).
+import Icone from '../ui/Icone.astro';
+import { url } from '../../lib/url.js';
+interface Props { atual: string; }
+const { atual } = Astro.props;
+const esquerda = [
+  { chave: 'inicio', texto: 'Início', icone: 'house', href: url() },
+  { chave: 'ferramentas', texto: 'Ferramentas', icone: 'wrench', href: url('ferramentas') },
+];
+const direita = [
+  { chave: 'cabe', texto: 'Cabe?', icone: 'wallet', href: url('cabe-no-meu-bolso') },
+  { chave: 'buscar', texto: 'Buscar', icone: 'search', href: url('buscar') },
+];
+---
+<nav class="barra-inferior" aria-label="Navegação inferior" data-nao-imprimir>
+  {esquerda.map((l) => <a href={l.href} class:list={{ ativo: atual === l.chave }} aria-current={atual === l.chave ? 'page' : undefined}><span class="bi__icone"><Icone nome={l.icone as any} tamanho={20} /></span><span>{l.texto}</span></a>)}
+  <button type="button" class="bi__explorar" aria-controls="menu-completo" aria-expanded="false" aria-label="Abrir todas as seções" data-menu-botao>
+    <span class="bi__circulo" aria-hidden="true"><Icone nome="plus" tamanho={26} /></span>
+    <span class="bi__rotulo" aria-hidden="true" data-menu-rotulo>Explorar</span>
+  </button>
+  {direita.map((l) => <a href={l.href} class:list={{ ativo: atual === l.chave }} aria-current={atual === l.chave ? 'page' : undefined}><span class="bi__icone"><Icone nome={l.icone as any} tamanho={20} /></span><span>{l.texto}</span></a>)}
+</nav>
+
+<style>
+  .barra-inferior { display: none; }
+  @media (max-width: 900px) {
+    .barra-inferior {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
+      padding: 7px 6px calc(8px + env(safe-area-inset-bottom));
+      background: var(--alto); border-top: var(--borda);
+      box-shadow: 0 -6px 18px rgba(18, 32, 29, .06);
+      transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+    }
+    .barra-inferior a, .bi__explorar {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font: 600 12px var(--sans); color: var(--suave); text-align: center; line-height: 1.15;
+      padding: 3px 2px; min-width: 0; -webkit-tap-highlight-color: transparent;
+      transition: color .16s ease;
+    }
+    .barra-inferior a span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .bi__icone { width: 56px; height: 32px; border-radius: 999px; display: grid; place-items: center; transition: background-color .2s ease, color .2s ease, transform .2s ease; }
+    .barra-inferior a:active .bi__icone { transform: scale(.92); }
+    .barra-inferior a.ativo { color: var(--tinta); }
+    .barra-inferior a.ativo .bi__icone { background: var(--destaque-claro); color: var(--destaque); }
+    .bi__explorar { border: 0; background: none; cursor: pointer; color: var(--tinta); }
+    .bi__circulo {
+      width: 58px; height: 58px; margin-top: -30px; border-radius: 50%;
+      display: grid; place-items: center; background: var(--tinta); color: #fff;
+      box-shadow: 0 0 0 6px var(--alto), 0 -6px 16px 6px rgba(18, 32, 29, .08);
+      transition: background-color .2s ease, transform .3s cubic-bezier(.2, .8, .2, 1);
+    }
+    .bi__circulo :global(svg) { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+    .bi__explorar:active .bi__circulo { transform: scale(.94); }
+    .bi__explorar[aria-expanded="true"] .bi__circulo { background: var(--destaque); }
+    .bi__explorar[aria-expanded="true"] .bi__circulo :global(svg) { transform: rotate(135deg); }
+  }
+  @media (max-width: 360px) { .barra-inferior a, .bi__explorar { font-size: 11px; } .bi__icone { width: 46px; } }
+</style>

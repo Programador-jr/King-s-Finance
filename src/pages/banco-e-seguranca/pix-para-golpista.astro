@@ -1,0 +1,96 @@
+---
+// Artigo: o que fazer depois de um Pix para golpista (MED).
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import CabecalhoArtigo from '../../components/artigo/CabecalhoArtigo.astro';
+import CorpoArtigo from '../../components/artigo/CorpoArtigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import OuvirTexto from '../../components/artigo/OuvirTexto.astro';
+import IndicePagina from '../../components/artigo/IndicePagina.astro';
+import AjudaRapida from '../../components/artigo/AjudaRapida.astro';
+import ContinueLendo from '../../components/artigo/ContinueLendo.astro';
+import AvisoCorrecao from '../../components/artigo/AvisoCorrecao.astro';
+import { url } from '../../lib/url.js';
+
+const indice = [
+  { id: 'agora', texto: 'O que fazer agora' },
+  { id: 'med', texto: 'Como funciona o MED' },
+  { id: 'banco-nao-ajudou', texto: 'Se o banco não ajudar' },
+  { id: 'fontes', texto: 'Fontes' },
+];
+const passos = [
+  { titulo: 'Avise o seu banco na hora', texto: 'Use o aplicativo ou o telefone que está no verso do cartão. Diga que foi golpe e peça a abertura do <b>MED (Mecanismo Especial de Devolução)</b>. Em muitos aplicativos dá para contestar direto no comprovante do Pix. Anote o número do protocolo.' },
+  { titulo: 'Junte as provas', texto: 'Tire print das conversas, do perfil do golpista, do anúncio e do comprovante do Pix, com a chave e o nome de quem recebeu. Não apague nada.' },
+  { titulo: 'Registre um boletim de ocorrência', texto: 'Na maioria dos estados dá para fazer pela delegacia on-line, sem sair de casa. O boletim ajuda no pedido ao banco e na investigação.' },
+  { titulo: 'Proteja as suas contas', texto: 'Se você passou senha ou código, troque as senhas do banco e do e-mail e peça ao banco para bloquear acessos suspeitos. Ative a confirmação em duas etapas no WhatsApp.' },
+  { titulo: 'Acompanhe o pedido', texto: 'O banco do golpista analisa o caso. Se confirmar a fraude, devolve o que ainda estiver na conta. Consulte o protocolo no seu banco até ter uma resposta por escrito.' },
+];
+const fontes = [
+  { texto: 'Banco Central do Brasil: Pix e Mecanismo Especial de Devolução (MED), Resolução BCB 103/2021 e alterações', link: 'https://www.bcb.gov.br/estabilidadefinanceira/pix' },
+  { texto: 'Banco Central do Brasil: como registrar reclamação contra instituição financeira', link: 'https://www.bcb.gov.br/acessoinformacao/registrar_reclamacao' },
+  { texto: 'consumidor.gov.br: plataforma pública de reclamações', link: 'https://www.consumidor.gov.br' },
+];
+---
+<Base titulo="Fiz um Pix para golpista. E agora?" descricao="Como pedir a devolução pelo MED nas primeiras horas, onde registrar a ocorrência e o que fazer se o banco não ajudar.">
+  <Trilha itens={[{ texto: 'Banco e Segurança', caminho: 'banco-e-seguranca' }, { texto: 'Pix para golpista' }]} />
+  <CabecalhoArtigo
+    editoria="Banco e Segurança" icone="shield-check" formato="Passo a passo"
+    titulo="Fiz um Pix para golpista. E agora?"
+    linhaFina="Golpe acontece com qualquer pessoa: os golpistas são profissionais. O que mais conta agora é a rapidez. Veja o que fazer nas primeiras horas."
+    atualizado="20/12/2026" leitura={5} />
+
+  <CorpoArtigo>
+    <EmUmaFrase>avise o seu banco imediatamente e peça a devolução pelo MED; quanto mais cedo, maior a chance de o dinheiro ainda estar na conta do golpista.</EmUmaFrase>
+
+    <h2 id="agora">O que fazer agora</h2>
+    <PassoAPasso passos={passos} />
+
+    <h2 id="med">Como funciona o MED</h2>
+    <p>O Mecanismo Especial de Devolução é uma regra do Banco Central para casos de golpe e fraude no Pix. Quando você contesta, o banco de quem recebeu pode <b>bloquear o valor</b> enquanto analisa o caso. Se a fraude for confirmada, o dinheiro que ainda estiver lá volta para você.</p>
+    <p>O pedido pode ser feito em até <b>80 dias</b> depois do Pix, mas não espere: golpistas costumam passar o dinheiro adiante em minutos.</p>
+
+    <Caixa tipo="alerta" titulo="Cuidado com o golpe da recuperação">
+      <p>Depois de um golpe, aparecem perfis e "advogados" prometendo recuperar o dinheiro mediante pagamento. É outro golpe. O MED, o boletim de ocorrência e a reclamação no Banco Central são gratuitos.</p>
+    </Caixa>
+
+    <Caixa tipo="lei" titulo="O que a lei garante">
+      <ul>
+        <li>O MED não serve para desistência de compra ou desacordo comercial: é para golpe, fraude e falha do sistema.</li>
+        <li>O banco tem que registrar o seu pedido e informar um número de protocolo.</li>
+        <li>Se o banco falhou na segurança (por exemplo, ignorou movimentação claramente fora do seu padrão), você pode pedir o ressarcimento no Procon ou na Justiça, com apoio da Defensoria Pública.</li>
+      </ul>
+    </Caixa>
+
+    <h2 id="banco-nao-ajudou">Se o banco não ajudar</h2>
+    <ul>
+      <li>Procure a <b>ouvidoria</b> do banco, com o número do protocolo.</li>
+      <li>Registre uma reclamação no <b>Banco Central</b> e no <b>consumidor.gov.br</b>.</li>
+      <li>Procure o <b>Procon</b> ou a <b>Defensoria Pública</b> se quiser pedir ressarcimento.</li>
+    </ul>
+
+    <Caixa tipo="acao" titulo="O que fazer agora">
+      <p>Se o Pix foi há pouco tempo, pare de ler e ligue para o seu banco. Depois, volte aqui para o boletim de ocorrência. Para não cair de novo, guarde o <a href={url('ferramentas/checklist-anti-golpe')}>checklist anti-golpe</a>.</p>
+    </Caixa>
+
+    <h2 id="fontes">Fontes</h2>
+    <ListaFontes fontes={fontes} />
+    <AvisoCorrecao />
+
+    <Fragment slot="lateral">
+      <OuvirTexto />
+      <IndicePagina itens={indice} />
+      <AjudaRapida itens={['Seu banco (número no verso do cartão)', 'Delegacia on-line', 'Banco Central', 'Procon', 'consumidor.gov.br']} />
+    </Fragment>
+  </CorpoArtigo>
+
+  <ContinueLendo itens={[
+    { editoria: 'Ferramentas', titulo: 'Checklist anti-golpe: é golpe ou não?', caminho: 'ferramentas/checklist-anti-golpe' },
+    { editoria: 'Banco e Segurança', titulo: 'Golpe do falso parente e da falsa central: como reconhecer', caminho: 'banco-e-seguranca/falso-parente-falsa-central' },
+    { editoria: 'Dívidas e Crédito', titulo: 'Nome negativado: como descobrir de graça o que você deve', caminho: 'dividas-e-credito/nome-negativado' },
+  ]} />
+  <LinkEconomy pergunta="Como o Pix mudou o jeito de pagar no Brasil?" complemento="explica o sistema de pagamentos." />
+</Base>

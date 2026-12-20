@@ -1,0 +1,68 @@
+---
+// Artigo: janeiro no bolso — IPTU, IPVA, material escolar e uniforme.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+
+const contas: [string, string][] = [
+  ['IPTU', 'Imposto da prefeitura sobre o imóvel. Quem paga à vista costuma ter desconto; quem tem renda baixa pode ter isenção, conforme a lei da cidade.'],
+  ['IPVA e licenciamento', 'Imposto do estado sobre o veículo. Também costuma ter desconto à vista e parcelamento sem juros nas primeiras cotas.'],
+  ['Material escolar', 'A lista pode ser cobrada, mas a escola não pode exigir marca nem material de uso coletivo.'],
+  ['Uniforme', 'Na rede pública, muitas redes fornecem o uniforme. Na particular, confira se é obrigatório comprar na própria escola.'],
+  ['Matrícula e mensalidade', 'Na escola particular, o valor do ano deve ser informado com antecedência e pode ser dividido em parcelas.'],
+];
+---
+<Artigo
+  titulo="Janeiro no bolso: IPTU, IPVA, material escolar e uniforme" descricao="Como atravessar janeiro, o mês mais caro do ano: IPTU, IPVA, material escolar, uniforme, o que a escola não pode exigir e como planejar com o 13º."
+  editoria="casa-e-familia" formato="Guia" icone="calendar-days" trilha="Janeiro no bolso"
+  tituloLongo="Janeiro no bolso: como atravessar o mês mais caro do ano"
+  linhaFina="IPTU, IPVA, material escolar, uniforme e a fatura das festas chegam todos de uma vez. Com um pouco de antecedência, dá para não começar o ano no vermelho."
+  leitura={5} myfinance
+  indice={[{ id: 'contas', texto: 'As contas de janeiro' }, { id: 'escola', texto: 'Lista de material' }, { id: 'plano', texto: 'Um plano para janeiro' }]}
+  ajuda={['Procon', 'Prefeitura (isenção de IPTU)', 'Secretaria de Educação']}
+  fontes={[
+    { texto: 'Lei 12.886/2013: proíbe a escola de exigir material de uso coletivo na lista de material escolar', link: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12886.htm' },
+    { texto: 'Código de Defesa do Consumidor, art. 39, I: proíbe condicionar a venda de um produto à compra de outro (venda casada)', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm' },
+    { texto: 'Lei 9.870/1999: regras para anuidades e mensalidades escolares', link: 'https://www.planalto.gov.br/ccivil_03/leis/l9870.htm' },
+    { texto: 'IPTU e IPVA: datas, descontos e isenções definidos pela prefeitura e pelo estado. Confira no site oficial da sua cidade e do seu estado.' },
+  ]}
+  continuar={[
+    { editoria: 'Ferramentas', titulo: 'Calculadora de 13º e férias', caminho: 'ferramentas/calculadora-de-13-e-ferias' },
+    { editoria: 'Ferramentas', titulo: 'Planilha do mês para imprimir', caminho: 'ferramentas/planilha-do-mes' },
+    { editoria: 'Compra Certa', titulo: 'À vista ou parcelado', caminho: 'ferramentas/a-vista-ou-parcelado' },
+  ]}
+  economy={{ pergunta: 'Por que janeiro pesa tanto no orçamento?', complemento: 'explica a sazonalidade dos preços.' }}>
+
+  <EmUmaFrase>janeiro junta impostos, escola e a fatura de dezembro; separe parte do 13º antes das festas, pague à vista o que tiver desconto e não aceite lista de material com item de uso coletivo.</EmUmaFrase>
+
+  <h2 id="contas">As contas de janeiro</h2>
+  <TabelaOnde cabecalho={['Conta', 'O que saber']} linhas={contas} />
+  <p>Some ainda a <b>fatura do cartão</b> com as compras de dezembro. Ela costuma vencer em janeiro, junto com tudo isso.</p>
+
+  <h2 id="escola">Lista de material escolar</h2>
+  <Caixa tipo="lei" titulo="O que a escola não pode exigir">
+    <ul>
+      <li><b>Material de uso coletivo</b>, como papel higiênico, produtos de limpeza, giz ou copos descartáveis (Lei 12.886/2013).</li>
+      <li><b>Marca específica</b> de caderno, lápis ou mochila.</li>
+      <li>Que você <b>compre na própria escola</b> ou numa loja indicada, a não ser em casos de material exclusivo, como apostilas do sistema de ensino.</li>
+    </ul>
+  </Caixa>
+  <ul>
+    <li>Reaproveite o que sobrou do ano passado antes de comprar.</li>
+    <li>Pesquise em pelo menos três lugares e compare o preço por item, não o total.</li>
+    <li>Combine compras em grupo com outras famílias: atacado costuma sair mais barato.</li>
+  </ul>
+
+  <h2 id="plano">Um plano para janeiro</h2>
+  <ol>
+    <li><b>Em novembro e dezembro:</b> quando a 2ª parcela do 13º cair, separe primeiro o valor das contas de janeiro. Veja quanto vem na <a href={url('ferramentas/calculadora-de-13-e-ferias')}>calculadora de 13º e férias</a>.</li>
+    <li><b>Pague à vista o que tem desconto</b> (IPTU e IPVA costumam ter) se o dinheiro estiver separado. Se não estiver, use o parcelamento sem juros do próprio órgão, não o cartão.</li>
+    <li><b>Evite parcelar o material escolar no cartão</b> se a fatura de janeiro já estiver alta.</li>
+    <li><b>Anote tudo</b> na <a href={url('ferramentas/planilha-do-mes')}>planilha do mês</a>, com o dia de cada vencimento.</li>
+  </ol>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Liste hoje as contas de janeiro com os valores do ano passado e some. Esse é o valor que você precisa separar do 13º antes de começar as compras de fim de ano.</p>
+  </Caixa>
+</Artigo>

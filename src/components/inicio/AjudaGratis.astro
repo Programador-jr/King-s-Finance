@@ -5,10 +5,18 @@ import { ajudaGratis } from '../../data/inicio.js';
 ---
 <section>
   <h3><Icone nome="landmark" tamanho={18} /> Ajuda grátis</h3>
-  <ul>{ajudaGratis.map((a) => <li>{a}</li>)}</ul>
+  <ul>
+    {ajudaGratis.map((a) => (
+      <li><a href={a.href} target="_blank" rel="noopener noreferrer">{a.nome} <Icone nome="external-link" tamanho={13} /></a></li>
+    ))}
+  </ul>
 </section>
 <style>
   h3 { font-family: var(--display); font-size: 18px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
   ul { padding-left: 18px; margin: 0; }
   li { font-size: 14px; margin: 0 0 8px; }
+  a { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
+  a :global(svg) { color: var(--suave); margin-left: 2px; vertical-align: -2px; }
+  a:hover { color: var(--destaque); text-decoration-color: var(--destaque); }
+  a:hover :global(svg) { color: var(--destaque); }
 </style>

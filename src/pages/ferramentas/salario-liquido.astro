@@ -22,7 +22,7 @@ const fontes = [
 ];
 ---
 <Base titulo="Calculadora de salário líquido" descricao={`Veja quanto do seu salário cai na conta, com o INSS faixa por faixa e as regras de ${regras.ano}.`}>
-  <Trilha itens={[{ texto: 'Ferramentas' }, { texto: 'Salário líquido' }]} />
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Salário líquido' }]} />
   <CabecalhoFerramenta titulo="Quanto do seu salário cai na conta?" apoio={`Digite o salário da carteira. A conta mostra cada desconto, faixa por faixa, com as regras de ${regras.ano}.`} ano={regras.ano} />
   <CalculadoraSalario regras={regras} />
   <div class="duas">

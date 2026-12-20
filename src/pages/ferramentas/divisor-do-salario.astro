@@ -1,0 +1,49 @@
+---
+// Ferramenta: divisor do salário.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import CabecalhoFerramenta from '../../components/ferramentas/CabecalhoFerramenta.astro';
+import DivisorSalario from '../../components/ferramentas/DivisorSalario.astro';
+import PerguntasFrequentes from '../../components/ferramentas/PerguntasFrequentes.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import IndicacaoMyFinance from '../../components/layout/IndicacaoMyFinance.astro';
+import { geladeira } from '../../data/cabe/geladeira.js';
+
+// Exemplo inicial: a conta da Joana (Cabe no meu bolso? nº 01).
+const valor = (rotulo) => geladeira.contas.find((c) => c.rotulo === rotulo)?.valor ?? 0;
+const gastosIniciais = {
+  moradia: valor('Aluguel'),
+  comida: valor('Mercado e feira') + valor('Gás de cozinha'),
+  contas: valor('Luz'),
+  comunicacao: valor('Celular e internet'),
+  dividas: valor('Parcela do cartão de loja'),
+};
+const perguntas = [
+  { pergunta: 'Por que a ordem é essa?', resposta: 'Primeiro vem o que protege a casa e a saúde (moradia, comida, luz, água e remédios). Depois, o que mantém você trabalhando e a família funcionando. As dívidas vêm em seguida porque podem ser negociadas, e cortar a luz ou perder a casa custa muito mais caro.' },
+  { pergunta: 'Devo deixar de pagar as dívidas?', resposta: 'Não é isso. A ideia é não sacrificar o essencial para pagar parcela. Se o dinheiro não dá para tudo, procure o credor para renegociar antes de atrasar, e compare o valor final de cada proposta.' },
+  { pergunta: 'E se eu tenho renda variável?', resposta: 'Use a média dos três meses mais fracos dos últimos seis. Assim você não conta com um dinheiro que pode não vir.' },
+];
+---
+<Base titulo="Divisor do salário" descricao="Distribua o salário pelas prioridades do mês e veja o que fica descoberto quando o dinheiro não dá para tudo.">
+  <Trilha itens={[{ texto: 'Ferramentas', caminho: 'ferramentas' }, { texto: 'Divisor do salário' }]} />
+  <CabecalhoFerramenta icone="wallet" titulo="Para onde vai o seu salário?" apoio="Coloque quanto entra e quanto custa cada conta. A ferramenta paga as contas na ordem de prioridade e mostra, sem julgamento, o que fica descoberto." />
+  <DivisorSalario rendaInicial={geladeira.entra.liquido} gastosIniciais={gastosIniciais} />
+  <IndicacaoMyFinance titulo="Quer acompanhar isso todo mês? Use o MyFinance" texto="O divisor faz a conta de um mês. Para acompanhar todo mês, o MyFinance é gratuito e sem anúncios: junta bancos e cartões, mostra as faturas e avisa quando uma categoria passa do teto que você definiu." />
+  <div class="duas">
+    <section>
+      <h2 class="titulo-secao">Como a conta funciona</h2>
+      <p>O dinheiro que entra vai pagando as contas de cima para baixo. Quando ele acaba, as contas que sobraram aparecem como <b>descobertas</b>. É uma forma de ver onde está o buraco, não uma ordem obrigatória.</p>
+      <Caixa tipo="lei" titulo="Bom saber">
+        <ul>
+          <li>Quem está no CadÚnico com renda de até meio salário mínimo por pessoa pode ter direito à Tarifa Social de energia (Lei 12.212/2010).</li>
+          <li>Quem não consegue pagar as dívidas sem comprometer o mínimo para viver pode pedir a repactuação pela Lei do Superendividamento (Lei 14.181/2021), com apoio do Procon ou da Defensoria Pública.</li>
+        </ul>
+      </Caixa>
+    </section>
+    <PerguntasFrequentes perguntas={perguntas} />
+  </div>
+</Base>
+<style>
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 18px; }
+  @media (max-width: 900px) { .duas { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

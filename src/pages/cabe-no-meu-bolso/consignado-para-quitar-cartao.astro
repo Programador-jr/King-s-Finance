@@ -1,0 +1,92 @@
+---
+// "Cabe no meu bolso?" nº 02. Os números vêm de src/data/cabe/consignado-cartao.js.
+import Base from '../../layouts/Base.astro';
+import Trilha from '../../components/layout/Trilha.astro';
+import LinkEconomy from '../../components/layout/LinkEconomy.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import ListaFontes from '../../components/ui/ListaFontes.astro';
+import CabecalhoCabe from '../../components/cabe/CabecalhoCabe.astro';
+import Bloco from '../../components/cabe/Bloco.astro';
+import ContaCaderno from '../../components/cabe/ContaCaderno.astro';
+import BarraSaldo from '../../components/cabe/BarraSaldo.astro';
+import Caminhos from '../../components/cabe/Caminhos.astro';
+import ListaAjuda from '../../components/cabe/ListaAjuda.astro';
+import Veredito from '../../components/cabe/Veredito.astro';
+import RefazerConta from '../../components/cabe/RefazerConta.astro';
+import { consignadoCartao as caso } from '../../data/cabe/consignado-cartao.js';
+import { reais, percentual } from '../../lib/formato.js';
+import { url } from '../../lib/url.js';
+
+const { entra, consignado } = caso;
+const ajuda = [
+  { nome: 'Procon', motivo: 'se o banco não oferecer o parcelamento ou cobrar acima do limite', icone: 'scale' },
+  { nome: 'Defensoria Pública', motivo: 'renegociação por superendividamento', icone: 'landmark' },
+  { nome: 'consumidor.gov.br', motivo: 'reclamação direta contra o banco', icone: 'file-text' },
+];
+---
+<Base titulo="Cabe no meu bolso? Consignado para quitar o cartão" descricao={caso.titulo}>
+  <Trilha itens={[{ texto: 'Cabe no meu bolso?', caminho: 'cabe-no-meu-bolso' }, { texto: 'Consignado para quitar o cartão' }]} />
+  <CabecalhoCabe caso={caso} />
+
+  <Bloco numero={1} titulo="Quanto entra" apoio="Salário da carteira, menos os descontos obrigatórios.">
+    <ContaCaderno
+      linhas={[
+        { rotulo: 'Salário bruto', valor: entra.bruto },
+        { rotulo: 'INSS (faixa por faixa)', valor: entra.inss.total, menos: true },
+        { rotulo: 'Vale-transporte (6%)', valor: entra.valeTransporte, menos: true },
+        { rotulo: 'Imposto de Renda', valor: 'isento' },
+      ]}
+      total={{ rotulo: 'Cai na conta', valor: entra.liquido }}
+      nota={`Regras de ${caso.regras.ano}. Confira com o seu salário na calculadora de salário líquido.`} />
+  </Bloco>
+
+  <Bloco numero={2} titulo="O que já tem dono" apoio="Contas fixas do mês, sem contar o cartão.">
+    <ContaCaderno linhas={caso.contas} total={{ rotulo: 'Total', valor: caso.totalContas }} />
+    <BarraSaldo entra={entra.liquido} sai={caso.totalContas} />
+  </Bloco>
+
+  <Bloco numero={3} titulo="O problema" apoio="Uma fatura que virou rotativo.">
+    <ContaCaderno
+      linhas={[
+        { rotulo: 'Dívida no rotativo', valor: caso.divida },
+        { rotulo: `Juros do mês (${percentual(caso.taxaRotativo)})`, valor: caso.jurosRotativoMes, menos: true },
+        { rotulo: 'Mínimo que o Carlos consegue pagar', valor: caso.minimoDaFatura },
+      ]}
+      total={{ rotulo: 'A dívida acaba em', valor: 'nunca' }}
+      nota="Os juros do mês são maiores que o pagamento. Sem mudar de estratégia, a dívida só cresce, até o limite de 100% da lei." />
+  </Bloco>
+
+  <Bloco numero={4} titulo="Os caminhos" apoio="Do menos caro ao mais caro.">
+    <Caminhos caminhos={caso.caminhos} />
+  </Bloco>
+
+  <Bloco numero={5} titulo="O que a lei garante">
+    <Caixa tipo="lei" titulo="Seus direitos">
+      <ul>
+        <li>Juros e encargos do rotativo e do parcelamento da fatura <b>não podem passar de 100%</b> do valor original da dívida (Lei 14.690/2023).</li>
+        <li>O banco precisa informar o <b>Custo Efetivo Total (CET)</b> do consignado antes da contratação.</li>
+        <li>Você pode pedir a <b>portabilidade</b> do consignado para outro banco com juros menores.</li>
+      </ul>
+    </Caixa>
+    <Caixa tipo="alerta" titulo="Cuidado">
+      <p>O consignado só resolve se o cartão ficar guardado. Quem quita o cartão com consignado e volta a usar o limite fica com as duas dívidas. Desconfie também de quem liga oferecendo "liberação de margem" e pede código ou senha.</p>
+    </Caixa>
+  </Bloco>
+
+  <Bloco numero={6} titulo="Onde buscar ajuda grátis">
+    <ListaAjuda itens={ajuda} />
+  </Bloco>
+
+  <Veredito tipo={caso.vereditoConsignado as any} frase="Com o consignado, cabe com aperto.">
+    <p>A parcela de {reais(consignado.parcela)} deixa só {reais(caso.sobraConsignado)} de folga por mês, mas troca uma dívida que nunca acaba por uma que termina em {consignado.parcelas} meses. Vale a pena se o cartão ficar guardado. Antes, compare o CET em mais de um banco. <a href={url('dividas-e-credito/consignado')}>Entenda os riscos do consignado</a>.</p>
+  </Veredito>
+
+  <RefazerConta entra={entra.liquido} contas={caso.totalContas} parcela={consignado.parcela} />
+
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={caso.fontes} />
+  <LinkEconomy pergunta="Por que o cartão cobra tanto e o consignado tão menos?" complemento="explica risco de crédito e garantia." />
+</Base>
+<style>
+  :global(.veredito a) { color: var(--destaque); font-weight: 600; }
+</style>

@@ -1,0 +1,58 @@
+---
+// Artigo: Tarifa Social de energia elétrica.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import PassoAPasso from '../../components/artigo/PassoAPasso.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import { url } from '../../lib/url.js';
+import { regrasVigentes as regras } from '../../data/regras/2026.js';
+import { reais } from '../../lib/formato.js';
+
+const meioSalario = regras.salarioMinimo.valor / 2;
+const passos = [
+  { titulo: 'Esteja no CadÚnico com os dados em dia', texto: 'O cadastro é feito no CRAS da sua cidade. Ele precisa ter sido atualizado nos últimos 2 anos.' },
+  { titulo: 'Ligue para a distribuidora de energia', texto: 'Informe o NIS (número do CadÚnico) do responsável pela conta e o número da instalação, que aparece na conta de luz. Em muitas distribuidoras, a inclusão já é automática.' },
+  { titulo: 'Confira a próxima conta', texto: 'Ela deve trazer a indicação "Tarifa Social" ou "Baixa Renda". Se não vier, volte a procurar a distribuidora e, depois, a ouvidoria e a ANEEL (167).' },
+];
+---
+<Artigo
+  titulo="Conta de luz grátis até 80 kWh: como pedir a Tarifa Social" descricao="Quem tem direito à Tarifa Social de energia elétrica, o desconto na conta de luz, como pedir pelo CadÚnico e o que fazer se a distribuidora recusar."
+  editoria="seus-direitos" formato="Passo a passo" icone="house" trilha="Tarifa Social"
+  tituloLongo="Conta de luz grátis até 80 kWh: como pedir a Tarifa Social"
+  linhaFina="Famílias de baixa renda no CadÚnico podem não pagar pelos primeiros 80 kWh de energia por mês. Veja quem tem direito e como pedir."
+  leitura={4}
+  indice={[{ id: 'quem', texto: 'Quem tem direito' }, { id: 'desconto', texto: 'Quanto é o desconto' }, { id: 'como', texto: 'Como pedir' }]}
+  ajuda={['CRAS e CadÚnico', 'Distribuidora de energia', 'ANEEL (167)']}
+  fontes={[
+    { texto: 'Lei 12.212/2010, com redação da Lei 15.235/2025: Tarifa Social de Energia Elétrica', link: 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm' },
+    { texto: 'ANEEL: regras de aplicação da Tarifa Social e canal de reclamação (167)', link: 'https://www.gov.br/aneel' },
+    { texto: `Meio salário mínimo por pessoa em ${regras.ano}: ${reais(meioSalario)} (${regras.salarioMinimo.fonte})` },
+  ]}
+  continuar={[
+    { editoria: 'Seus Direitos', titulo: 'Tenho direito a benefício? CadÚnico, Bolsa Família, BPC', caminho: 'seus-direitos/beneficios-sociais' },
+    { editoria: 'Fechar o Mês', titulo: 'O que pagar primeiro quando não dá para pagar tudo', caminho: 'fechar-o-mes/o-que-pagar-primeiro' },
+    { editoria: 'Fechar o Mês', titulo: 'Recebi o salário e já acabou', caminho: 'fechar-o-mes/salario-acabou' },
+  ]}
+  economy={{ pergunta: 'Por que a conta de luz sobe tanto?', complemento: 'explica as bandeiras tarifárias.' }}>
+
+  <EmUmaFrase>famílias no CadÚnico com renda de até meio salário mínimo por pessoa, ou com alguém que recebe o BPC, podem ter a Tarifa Social e não pagar os primeiros 80 kWh de energia do mês.</EmUmaFrase>
+
+  <h2 id="quem">Quem tem direito</h2>
+  <ul>
+    <li>Família inscrita no <b>CadÚnico</b> com renda de até <b>meio salário mínimo por pessoa</b> ({reais(meioSalario)} em {regras.ano}).</li>
+    <li>Família com alguém que recebe o <b>BPC</b> (Benefício de Prestação Continuada).</li>
+    <li>Em alguns casos, família com renda de até 3 salários mínimos que tenha pessoa que dependa de aparelho elétrico para tratamento de saúde.</li>
+  </ul>
+
+  <h2 id="desconto">Quanto é o desconto</h2>
+  <p>Com as mudanças de 2025, o consumo de até <b>80 kWh por mês fica sem cobrança</b> da tarifa para quem tem direito. O que passar disso é cobrado normalmente ou com desconto menor, conforme as regras da ANEEL. Indígenas e quilombolas têm regras próprias.</p>
+  <Caixa tipo="padrao" titulo="Quanto é 80 kWh?">
+    <p>É o consumo médio de uma casa pequena com geladeira, lâmpadas, TV e celular, sem chuveiro elétrico ligado todo dia. O número do seu consumo aparece na conta de luz, em "consumo (kWh)".</p>
+  </Caixa>
+
+  <h2 id="como">Como pedir</h2>
+  <PassoAPasso passos={passos} />
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Pegue a última conta de luz e veja se aparece "Tarifa Social" ou "Baixa Renda". Se não aparece e você está no CadÚnico, ligue hoje para a distribuidora. Ainda não tem cadastro? <a href={url('seus-direitos/beneficios-sociais')}>Veja como fazer o CadÚnico</a>.</p>
+  </Caixa>
+</Artigo>

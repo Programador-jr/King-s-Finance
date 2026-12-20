@@ -1,30 +1,166 @@
 ---
-// Cabeçalho do site.
+// Cabeçalho do site e menu completo. No computador o menu abre pelo botão "Menu";
+// no celular, pelo botão "Explorar" da barra inferior, como um painel de tela cheia.
 import Icone from '../ui/Icone.astro';
+import IndicacaoMyFinance from './IndicacaoMyFinance.astro';
 import { url } from '../../lib/url.js';
+import { editorias, doTipo } from '../../data/conteudos.js';
+import { situacoes } from '../../data/inicio.js';
 
 const links = [
   { texto: 'Editorias', href: url('#editorias') },
-  { texto: 'Cabe no meu bolso?', href: url('cabe-no-meu-bolso/geladeira-12-vezes') },
-  { texto: 'Ferramentas', href: url('ferramentas/salario-liquido') },
-  { texto: 'Seus Direitos', href: url('#editorias') },
+  { texto: 'Cabe no meu bolso?', href: url('cabe-no-meu-bolso') },
+  { texto: 'Ferramentas', href: url('ferramentas') },
+  { texto: 'Seus Direitos', href: url('seus-direitos') },
 ];
+const extras = [
+  { texto: 'Cabe no meu bolso?', icone: 'wallet', href: url('cabe-no-meu-bolso') },
+  { texto: 'Glossário', icone: 'book-a', href: url('glossario') },
+  { texto: "Sobre a King's Finance", icone: 'info', href: url('sobre') },
+];
+const ferramentas = doTipo('ferramenta');
 ---
-<div class="wrap"><header class="topo">
+<div class="wrap" data-nao-imprimir><header class="topo">
   <a class="logo" href={url()}>King's <span>Finance</span></a>
   <nav aria-label="Principal">{links.map((l) => <a href={l.href}>{l.texto}</a>)}</nav>
   <div class="acoes">
-    <a class="bt acoes__buscar" href={url('#buscar')}><Icone nome="search" tamanho={16} /> Buscar</a>
-    <button class="bt bt--cheio" type="button" aria-label="Abrir menu"><Icone nome="menu" tamanho={16} /> Menu</button>
+    <a class="bt acoes__buscar" href={url('buscar')}><Icone nome="search" tamanho={16} /> Buscar</a>
+    <button class="bt bt--cheio acoes__menu" type="button" aria-expanded="false" aria-controls="menu-completo" data-menu-botao>
+      <span data-menu-icone="abrir"><Icone nome="menu" tamanho={16} /></span><span data-menu-icone="fechar" hidden><Icone nome="x" tamanho={16} /></span>
+      <span data-menu-rotulo>Menu</span>
+    </button>
   </div>
 </header></div>
+
+<div class="menu" id="menu-completo" hidden data-nao-imprimir>
+  <div class="wrap menu__dentro">
+    <form class="menu__busca" action={url('buscar')} method="get" role="search">
+      <label class="sr-only" for="menu-q">Buscar no site</label>
+      <Icone nome="search" tamanho={18} />
+      <input id="menu-q" name="q" type="search" placeholder="Seção, tema ou ferramenta" />
+      <button class="bt bt--cheio" type="submit">Buscar</button>
+    </form>
+    <p class="menu__exemplos">Ex.: rescisão · golpe · juros · 13º</p>
+
+    <section class="menu__bloco menu__so-celular" aria-labelledby="menu-situacoes">
+      <h2 class="mini" id="menu-situacoes">Estou passando por isso</h2>
+      <ul class="menu__chips">{situacoes.map((s) => <li><a href={url(s.caminho)}><Icone nome={s.icone as any} tamanho={16} />{s.texto}</a></li>)}</ul>
+    </section>
+
+    <div class="menu__colunas">
+      <nav aria-label="Editorias" class="menu__bloco">
+        <span class="mini">Editorias</span>
+        <ul class="menu__lista menu__lista--2">{editorias.map((e) => <li><a href={url(e.slug)}><Icone nome={e.icone as any} tamanho={18} />{e.nome}<Icone nome="chevron-right" tamanho={16} /></a></li>)}</ul>
+      </nav>
+      <nav aria-label="Ferramentas" class="menu__bloco">
+        <span class="mini">Ferramentas</span>
+        <ul class="menu__lista">{ferramentas.map((f) => <li><a href={url(f.caminho)}><Icone nome={f.icone as any} tamanho={18} />{f.titulo}<Icone nome="chevron-right" tamanho={16} /></a></li>)}</ul>
+      </nav>
+      <div class="menu__bloco">
+        <nav aria-label="Mais">
+          <span class="mini">Mais</span>
+          <ul class="menu__lista">{extras.map((l) => <li><a href={l.href}><Icone nome={l.icone as any} tamanho={18} />{l.texto}<Icone nome="chevron-right" tamanho={16} /></a></li>)}</ul>
+        </nav>
+        <div class="menu__mf"><IndicacaoMyFinance compacto /></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const menu = document.getElementById('menu-completo');
+  const botoes = [...document.querySelectorAll('[data-menu-botao]')];
+  if (menu && botoes.length) {
+    const celular = window.matchMedia('(max-width: 900px)');
+    let ultimoBotao = null;
+    const alternar = (abrir, botao) => {
+      if (abrir) {
+        ultimoBotao = botao ?? ultimoBotao;
+        menu.hidden = false;
+        menu.classList.remove('menu--fechando');
+        if (celular.matches) document.documentElement.classList.add('menu-aberto');
+        // No celular o teclado cobre o painel; o foco no campo só ajuda no computador.
+        if (!celular.matches) menu.querySelector('input')?.focus({ preventScroll: true });
+      } else if (!menu.hidden) {
+        menu.classList.add('menu--fechando');
+        document.documentElement.classList.remove('menu-aberto');
+        const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => { menu.hidden = true; menu.classList.remove('menu--fechando'); }, reduzir ? 0 : 180);
+      }
+      botoes.forEach((b) => {
+        b.setAttribute('aria-expanded', String(abrir));
+        const rotulo = b.querySelector('[data-menu-rotulo]');
+        if (rotulo) rotulo.textContent = abrir ? 'Fechar' : (b.classList.contains('bi__explorar') ? 'Explorar' : 'Menu');
+        if (b.classList.contains('bi__explorar')) b.setAttribute('aria-label', abrir ? 'Fechar o menu' : 'Abrir todas as seções');
+        b.querySelector('[data-menu-icone="abrir"]')?.toggleAttribute('hidden', abrir);
+        b.querySelector('[data-menu-icone="fechar"]')?.toggleAttribute('hidden', !abrir);
+      });
+    };
+    botoes.forEach((b) => b.addEventListener('click', () => alternar(menu.hidden || menu.classList.contains('menu--fechando'), b)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) { alternar(false); ultimoBotao?.focus(); }
+    });
+    // Links (inclusive para âncoras da mesma página, como #editorias) fecham o menu.
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) alternar(false); });
+    celular.addEventListener('change', () => { if (!menu.hidden) alternar(false); });
+  }
+</script>
 
 <style>
   .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: var(--borda); }
   .logo { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.02em; white-space: nowrap; }
-  .logo span { color: var(--destaque); border-bottom: 3px solid var(--destaque); }
-  nav { display: flex; gap: 18px; font-size: 15px; font-weight: 500; color: var(--suave); }
-  nav a:hover { color: var(--tinta); }
+  .logo span { color: var(--destaque); border-bottom: 3px solid var(--destaque); transition: border-color .2s ease; }
+  .logo:hover span { border-bottom-color: var(--tinta); }
+  .topo > nav { display: flex; gap: 18px; font-size: 15px; font-weight: 500; color: var(--suave); }
+  .topo > nav a { position: relative; transition: color .16s ease; }
+  .topo > nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: var(--destaque); transform: scaleX(0); transform-origin: left; transition: transform .22s ease; }
+  .topo > nav a:hover { color: var(--tinta); }
+  .topo > nav a:hover::after { transform: scaleX(1); }
   .acoes { display: flex; gap: 10px; }
-  @media (max-width: 900px) { nav, .acoes__buscar { display: none; } }
+
+  .menu { border-bottom: var(--borda); padding: 20px 0 24px; background: var(--papel); animation: menu-entra .22s cubic-bezier(.2, .8, .2, 1); }
+  .menu--fechando { animation: menu-sai .18s ease forwards; }
+  .menu__busca { display: flex; gap: 8px; align-items: center; max-width: 640px; border: var(--borda); border-radius: 10px; background: var(--alto); padding: 5px 5px 5px 12px; transition: box-shadow .2s ease; }
+  .menu__busca:focus-within { box-shadow: 4px 4px 0 var(--destaque); }
+  .menu__busca > :global(svg) { color: var(--suave); }
+  .menu__busca input { flex: 1; min-width: 0; border: 0; padding: 7px 4px; font: inherit; font-size: 16px; background: transparent; outline: none; }
+  .menu__exemplos { margin: 6px 0 18px; font-size: 13px; color: var(--suave); }
+  .menu__so-celular { display: none; }
+  .menu__colunas { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
+  .menu__lista { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 0 20px; }
+  .menu__lista--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu__lista a { display: flex; gap: 10px; align-items: center; padding: 9px 0; font-weight: 600; border-bottom: 1px solid var(--linha); transition: color .16s ease, padding .2s ease; }
+  .menu__lista a > :global(svg:first-child) { color: var(--destaque); }
+  .menu__lista a > :global(svg:last-child) { margin-left: auto; color: var(--linha-forte); transition: transform .2s ease, color .2s ease; }
+  .menu__lista a:hover { color: var(--destaque); padding-left: 4px; }
+  .menu__lista a:hover > :global(svg:last-child) { transform: translateX(3px); color: var(--destaque); }
+  .menu__mf { margin-top: 18px; }
+  .menu__chips { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .menu__chips a { display: inline-flex; gap: 6px; align-items: center; border: var(--borda); border-radius: 999px; padding: 7px 12px; background: var(--alto); font: 600 14px var(--sans); }
+  .menu__chips a :global(svg) { color: var(--destaque); }
+
+  @keyframes menu-entra { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes menu-sai { to { opacity: 0; transform: translateY(-6px); } }
+  @keyframes painel-entra { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes painel-sai { to { opacity: 0; transform: translateY(18px); } }
+
+  @media (max-width: 900px) {
+    .topo { padding: 14px 0; }
+    .topo > nav, .acoes { display: none; }
+    .menu {
+      position: fixed; inset: 0 0 0 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain;
+      border: 0; padding: 16px 0 calc(110px + env(safe-area-inset-bottom));
+      background: var(--destaque-claro);
+      animation-name: painel-entra; animation-duration: .28s;
+    }
+    .menu--fechando { animation-name: painel-sai; animation-duration: .18s; }
+    .menu__so-celular { display: block; }
+    .menu__bloco { background: var(--alto); border: var(--borda); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+    .menu__colunas, .menu__lista--2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .menu__lista li:last-child a { border-bottom: 0; }
+    .menu__busca { border-radius: 12px; padding: 4px 4px 4px 12px; }
+    .menu__busca .bt { display: none; }
+    .menu__exemplos { margin: 6px 4px 14px; }
+    .menu__mf { margin-top: 14px; }
+  }
 </style>

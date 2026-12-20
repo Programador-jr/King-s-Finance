@@ -1,0 +1,93 @@
+---
+// Artigo: como entender o holerite linha por linha.
+import Artigo from '../../layouts/Artigo.astro';
+import EmUmaFrase from '../../components/artigo/EmUmaFrase.astro';
+import TabelaOnde from '../../components/artigo/TabelaOnde.astro';
+import Caixa from '../../components/ui/Caixa.astro';
+import Caderno from '../../components/ui/Caderno.astro';
+import { url } from '../../lib/url.js';
+import { regrasVigentes as regras } from '../../data/regras/2026.js';
+import { calcularSalarioLiquido } from '../../lib/calculos/salario.js';
+import { reais } from '../../lib/formato.js';
+
+const bruto = 2000;
+const r = calcularSalarioLiquido({ bruto, usaValeTransporte: true, regras });
+const proventos: [string, string][] = [
+  ['Salário-base', 'O salário combinado na carteira. É a base de quase todos os outros cálculos.'],
+  ['Horas extras', 'Pelo menos 50% a mais que a hora normal (100% em domingos e feriados, conforme a convenção).'],
+  ['Adicional noturno', 'Pelo menos 20% a mais na hora trabalhada entre 22h e 5h (trabalho urbano).'],
+  ['Insalubridade / periculosidade', 'Adicional por trabalho em condição de risco à saúde ou de perigo.'],
+  ['DSR', 'Descanso semanal remunerado sobre horas extras e comissões.'],
+];
+const descontos: [string, string][] = [
+  ['INSS', 'Contribuição para a Previdência, cobrada faixa por faixa. Garante aposentadoria, auxílio-doença e salário-maternidade.'],
+  ['IRRF', 'Imposto de Renda retido na fonte. Desde 2026, quem ganha até R$ 5.000 por mês fica isento.'],
+  ['Vale-transporte', 'Até 6% do salário-base, só de quem usa o benefício.'],
+  ['Faltas e atrasos', 'Desconto do dia não trabalhado e, às vezes, do descanso semanal da semana.'],
+  ['Adiantamento ("vale")', 'Parte do salário que você já recebeu no meio do mês.'],
+  ['Contribuição sindical ou assistencial', 'Só pode ser descontada com a sua autorização ou conforme a convenção coletiva.'],
+];
+---
+<Artigo
+  titulo="Como entender o seu holerite linha por linha" descricao="O que é cada linha do contracheque: proventos, descontos, INSS, IRRF, FGTS e como conferir se a conta está certa."
+  editoria="seus-direitos" formato="Explicador" icone="receipt" trilha="Holerite"
+  tituloLongo="Como entender o seu holerite linha por linha"
+  linhaFina="O contracheque é a prova do que você ganhou e do que foi descontado. Saber ler cada linha é o primeiro passo para cobrar um erro."
+  leitura={6}
+  indice={[{ id: 'partes', texto: 'As partes do holerite' }, { id: 'proventos', texto: 'O que entra' }, { id: 'descontos', texto: 'O que sai' }, { id: 'fgts', texto: 'FGTS e bases' }, { id: 'conferir', texto: 'Como conferir' }]}
+  ajuda={['Sindicato da categoria', 'Superintendência Regional do Trabalho', 'Defensoria Pública']}
+  fontes={[
+    { texto: 'CLT, arts. 59 (horas extras), 73 (adicional noturno), 462 (descontos permitidos) e 464 (recibo de pagamento)', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+    { texto: `${regras.inss.fonte}` },
+    { texto: `Isenção de IR até R$ 5.000 por mês: ${regras.impostoDeRenda.fonte}` },
+    { texto: 'Vale-transporte: Lei 7.418/1985 (até 6% do salário-base)' },
+    { texto: 'FGTS: Lei 8.036/1990, art. 15 (depósito de 8% da remuneração)', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
+  ]}
+  continuar={[
+    { editoria: 'Ferramentas', titulo: 'Salário líquido', caminho: 'ferramentas/salario-liquido' },
+    { editoria: 'Seus Direitos', titulo: 'Ganho até R$ 5 mil: o que muda no meu Imposto de Renda', caminho: 'seus-direitos/imposto-de-renda-ate-5-mil' },
+    { editoria: 'Ferramentas', titulo: 'Calculadora de 13º e férias', caminho: 'ferramentas/calculadora-de-13-e-ferias' },
+  ]}
+  economy={{ pergunta: 'Para onde vai o dinheiro do INSS?', complemento: 'explica a Previdência e o orçamento público.' }}>
+
+  <EmUmaFrase>o holerite mostra o que você ganhou (proventos), o que foi descontado (descontos) e o que a empresa depositou à parte, como o FGTS; o líquido é a diferença entre as duas primeiras colunas.</EmUmaFrase>
+
+  <h2 id="partes">As partes do holerite</h2>
+  <p>Todo holerite tem o cabeçalho (empresa, seu nome, cargo e mês), uma tabela com o código, a descrição, a referência (horas, dias ou percentual) e duas colunas de valores: <b>vencimentos</b> e <b>descontos</b>. No pé, aparecem o total de cada coluna, o <b>líquido a receber</b> e as bases de cálculo.</p>
+  <p>Veja um exemplo simples, com salário de {reais(bruto)} e vale-transporte:</p>
+  <Caderno titulo="Exemplo de holerite" icone="receipt">
+    <div class="lin"><span>Salário-base</span><b>{reais(bruto)}</b></div>
+    <div class="lin lin--menos"><span>INSS</span><b>- {reais(r.inss.total)}</b></div>
+    <div class="lin lin--menos"><span>Vale-transporte (6%)</span><b>- {reais(r.valeTransporte)}</b></div>
+    <div class="lin"><span>IRRF</span><b>isento</b></div>
+    <div class="total"><span>Líquido a receber</span><b>{reais(r.liquido)}</b></div>
+    <p class="nota">FGTS do mês, depositado pela empresa à parte: {reais(bruto * 0.08)}. Regras de {regras.ano}.</p>
+  </Caderno>
+
+  <h2 id="proventos">O que entra (vencimentos ou proventos)</h2>
+  <TabelaOnde cabecalho={['Linha', 'O que é']} linhas={proventos} />
+
+  <h2 id="descontos">O que sai (descontos)</h2>
+  <TabelaOnde cabecalho={['Linha', 'O que é']} linhas={descontos} />
+  <Caixa tipo="lei" titulo="O que a lei garante">
+    <ul>
+      <li>A empresa só pode descontar o que a lei, a convenção coletiva ou você autorizar por escrito (CLT, art. 462).</li>
+      <li>O pagamento precisa de recibo, e o holerite é esse recibo (CLT, art. 464). Peça o seu todo mês.</li>
+    </ul>
+  </Caixa>
+
+  <h2 id="fgts">FGTS e as bases de cálculo</h2>
+  <p>O FGTS <b>não é descontado</b> do seu salário: a empresa deposita 8% da sua remuneração numa conta em seu nome na Caixa. No holerite ele aparece no rodapé, junto das <b>bases</b> (o valor sobre o qual o INSS, o FGTS e o IR foram calculados).</p>
+  <p>Confira no app FGTS se o depósito do mês caiu. Se não caiu, a empresa está em falta com você.</p>
+
+  <h2 id="conferir">Como conferir se está certo</h2>
+  <ol>
+    <li>Compare o salário-base com o da carteira de trabalho digital.</li>
+    <li>Refaça o líquido na <a href={url('ferramentas/salario-liquido')}>calculadora de salário líquido</a>.</li>
+    <li>Confira horas extras e faltas com o seu controle de ponto.</li>
+    <li>Veja no app FGTS se o depósito de 8% entrou.</li>
+  </ol>
+  <Caixa tipo="acao" titulo="O que fazer agora">
+    <p>Guarde todos os holerites (foto ou PDF) por pelo menos 5 anos. Achou um erro? Peça a correção por escrito ao RH. Se não resolver, procure o sindicato da sua categoria.</p>
+  </Caixa>
+</Artigo>

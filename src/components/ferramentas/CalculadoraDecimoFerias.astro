@@ -1,0 +1,81 @@
+---
+// 13º e férias: duas contas lado a lado, com o INSS descontado faixa por faixa.
+import Caderno from '../ui/Caderno.astro';
+import Selo from '../ui/Selo.astro';
+import { calcularDecimoTerceiro, calcularFerias } from '../../lib/calculos/decimo-ferias.js';
+import { reais, numeroBr } from '../../lib/formato.js';
+interface Props { salario: number; regras: any; }
+const { salario, regras } = Astro.props;
+const d = calcularDecimoTerceiro({ salario, meses: 12, regras });
+const f = calcularFerias({ salario, dias: 30, venderDias: 0, regras });
+---
+<section class="app" data-decimo-ferias data-regras={JSON.stringify(regras)}>
+  <Caderno como="form" titulo="Seu salário" icone="wallet" class="entrada">
+    <div class="lin"><label for="df-salario">Salário bruto (R$)</label><input id="df-salario" inputmode="decimal" value={numeroBr(salario)} /></div>
+    <div class="lin"><label for="df-meses">Meses trabalhados no ano</label><input id="df-meses" inputmode="numeric" value="12" /></div>
+    <div class="lin"><label for="df-dias">Dias de férias</label><input id="df-dias" inputmode="numeric" value="30" /></div>
+    <div class="lin"><label for="df-vender">Dias vendidos (abono, até 10)</label><input id="df-vender" inputmode="numeric" value="0" /></div>
+    <p class="nota">Mês com 15 dias ou mais trabalhados conta como mês inteiro no 13º.</p>
+  </Caderno>
+
+  <div class="contas" aria-live="polite">
+    <Caderno titulo="13º salário" icone="calendar-days">
+      <div class="lin"><span>13º bruto</span><b data-saida="d-bruto">{reais(d.bruto)}</b></div>
+      <div class="lin"><span>1ª parcela, até 30/11</span><b data-saida="d-primeira">{reais(d.primeira)}</b></div>
+      <div class="lin lin--menos"><span>INSS (na 2ª parcela)</span><b data-saida="d-inss">- {reais(d.inss)}</b></div>
+      <div class="lin"><span>2ª parcela, até 20/12</span><b data-saida="d-segunda">{reais(d.segunda)}</b></div>
+      <div class="total"><span>Total no bolso</span><b data-saida="d-liquido">{reais(d.liquido)}</b></div>
+      <p class="aviso-ir" data-saida="d-ir" hidden={d.irCalculado}><Selo tom="aperto">Pode ter Imposto de Renda</Selo> Acima de R$ 5 mil, o IR do 13º não entra nesta conta.</p>
+    </Caderno>
+    <Caderno titulo="Férias" icone="house">
+      <div class="lin"><span>Férias (<span data-saida="f-dias">{f.dias}</span> dias)</span><b data-saida="f-ferias">{reais(f.ferias)}</b></div>
+      <div class="lin"><span>1/3 constitucional</span><b data-saida="f-terco">{reais(f.terco)}</b></div>
+      <div class="lin" data-linha="abono" hidden={!f.vendidos}><span>Abono (dias vendidos + 1/3)</span><b data-saida="f-abono">{reais(f.abono + f.tercoAbono)}</b></div>
+      <div class="lin lin--menos"><span>INSS</span><b data-saida="f-inss">- {reais(f.inss)}</b></div>
+      <div class="total"><span>Total no bolso</span><b data-saida="f-liquido">{reais(f.liquido)}</b></div>
+      <p class="aviso-ir" data-saida="f-ir" hidden={f.irCalculado}><Selo tom="aperto">Pode ter Imposto de Renda</Selo> Acima de R$ 5 mil, o IR das férias não entra nesta conta.</p>
+      <p class="nota">As férias são pagas até 2 dias antes de começarem (CLT, art. 145).</p>
+    </Caderno>
+  </div>
+</section>
+
+<script>
+  import { calcularDecimoTerceiro, calcularFerias } from '../../lib/calculos/decimo-ferias.js';
+  import { lerValor, reais } from '../../lib/formato.js';
+
+  const raiz = document.querySelector('[data-decimo-ferias]');
+  if (raiz) {
+    const regras = JSON.parse(raiz.dataset.regras);
+    const campo = (id) => lerValor(raiz.querySelector(`#${id}`).value);
+    const saida = (n) => raiz.querySelector(`[data-saida="${n}"]`);
+    raiz.addEventListener('input', () => {
+      const salario = campo('df-salario');
+      const d = calcularDecimoTerceiro({ salario, meses: campo('df-meses'), regras });
+      const f = calcularFerias({ salario, dias: campo('df-dias'), venderDias: campo('df-vender'), regras });
+      saida('d-bruto').textContent = reais(d.bruto);
+      saida('d-primeira').textContent = reais(d.primeira);
+      saida('d-inss').textContent = `- ${reais(d.inss)}`;
+      saida('d-segunda').textContent = reais(d.segunda);
+      saida('d-liquido').textContent = reais(d.liquido);
+      saida('d-ir').hidden = d.irCalculado;
+      saida('f-dias').textContent = f.dias;
+      saida('f-ferias').textContent = reais(f.ferias);
+      saida('f-terco').textContent = reais(f.terco);
+      saida('f-abono').textContent = reais(f.abono + f.tercoAbono);
+      raiz.querySelector('[data-linha="abono"]').hidden = !f.vendidos;
+      saida('f-inss').textContent = `- ${reais(f.inss)}`;
+      saida('f-liquido').textContent = reais(f.liquido);
+      saida('f-ir').hidden = f.irCalculado;
+    });
+  }
+</script>
+
+<style>
+  .app { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+  .contas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+  .app :global(.lin[hidden]) { display: none; }
+  .aviso-ir { font-size: 13px; margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .aviso-ir[hidden] { display: none; }
+  @media (max-width: 1100px) { .contas { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>
