@@ -1,0 +1,87 @@
+---
+// Página dedicada do Calendário do Bolso: grade mensal interativa + guia de todos os marcos do ano.
+import Base from '../layouts/Base.astro';
+import Trilha from '../components/layout/Trilha.astro';
+import CabecalhoSecao from '../components/layout/CabecalhoSecao.astro';
+import CalendarioBolso from '../components/calendario/CalendarioBolso.astro';
+import ListaFontes from '../components/ui/ListaFontes.astro';
+import { marcosAnuais, marcosMensais } from '../lib/calendario.js';
+import { url } from '../lib/url.js';
+
+const fontes = [
+  { texto: 'CLT, art. 459, § 1º e Instrução Normativa MTE nº 01/1989: pagamento do salário até o 5º dia útil (sábado conta como dia útil)', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+  { texto: 'Lei 8.036/1990, art. 15 (com redação da Lei 14.438/2022): depósito mensal do FGTS até o dia 20', link: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
+  { texto: 'Lei 4.090/1962 e Lei 4.749/1965: 13º salário (1ª parcela até 30/11 e 2ª até 20/12)' },
+  { texto: 'Lei 14.601/2023: Programa Bolsa Família (pagamento nos últimos 10 dias úteis, por final do NIS)', link: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14601.htm' },
+  { texto: 'Lei 662/1949, Lei 6.802/1980 e Lei 14.759/2023: feriados nacionais oficiais' },
+];
+---
+<Base titulo="Calendário do bolso" descricao="Calendário financeiro interativo mês a mês: 5º dia útil do salário CLT, FGTS, Bolsa Família, 13º salário, salário mínimo, IR e feriados nacionais.">
+  <Trilha itens={[{ texto: 'Calendário' }]} />
+  <CabecalhoSecao
+    rotulo="Calendário"
+    icone="calendar-days"
+    titulo="Calendário do bolso"
+    apoio="Navegue mês a mês para ver exatamente em que dia caem o 5º dia útil do salário, o depósito do FGTS, a janela do Bolsa Família, o 13º e os feriados nacionais."
+  />
+
+  <CalendarioBolso />
+
+  <h2 class="titulo-secao" id="mensais">O que acontece todo mês</h2>
+  <div class="marcos">
+    {marcosMensais.map((m) => (
+      <article class="marco" id={m.id}>
+        <div class="marco__topo">
+          <span class="marco__data">{m.data}</span>
+          <span class="mini">{m.categoria}</span>
+        </div>
+        <h3>{m.titulo}</h3>
+        <p>{m.resumo}</p>
+        <p class="marco__det">{m.detalhes}</p>
+        <p class="marco__base">{m.baseLegal}</p>
+        <div class="marco__acoes">
+          <button type="button" class="bt" data-ver-no-calendario={m.id}>Ver no calendário</button>
+          {m.relacionado && <a class="marco__link" href={url(m.relacionado.caminho)}>{m.relacionado.texto} →</a>}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 class="titulo-secao" id="anuais">Marcos fixos do ano</h2>
+  <div class="marcos">
+    {marcosAnuais.map((m) => (
+      <article class="marco" id={m.id}>
+        <div class="marco__topo">
+          <span class="marco__data">{m.data}</span>
+          <span class="mini">{m.categoria}</span>
+        </div>
+        <h3>{m.titulo}</h3>
+        <p>{m.resumo}</p>
+        <p class="marco__det">{m.detalhes}</p>
+        <p class="marco__base">{m.baseLegal}</p>
+        <div class="marco__acoes">
+          <button type="button" class="bt" data-ver-no-calendario={m.id}>Ver no calendário</button>
+          {m.relacionado && <a class="marco__link" href={url(m.relacionado.caminho)}>{m.relacionado.texto} →</a>}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 class="titulo-secao">Fontes</h2>
+  <ListaFontes fontes={fontes} />
+</Base>
+
+<style>
+  .marcos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .marco { border: var(--borda); border-radius: var(--raio); background: var(--alto); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 20px; }
+  .marco:target { border-color: var(--destaque); box-shadow: 5px 5px 0 var(--destaque); background: var(--destaque-claro); }
+  .marco__topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .marco__data { font: 600 14px var(--mono); color: var(--destaque); }
+  .marco h3 { font-family: var(--display); font-size: 20px; line-height: 1.2; margin: 2px 0; }
+  .marco p { margin: 0; font-size: 14px; }
+  .marco__det { color: var(--suave); }
+  .marco__base { font: 500 12px var(--mono); color: var(--suave); margin-top: 4px !important; }
+  .marco__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 10px; }
+  .marco__link { font-size: 14px; font-weight: 600; color: var(--destaque); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) { .marcos { grid-template-columns: minmax(0, 1fr); } }
+</style>

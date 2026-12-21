@@ -1,30 +1,32 @@
 ---
-// Calendário do bolso: datas fixas em lei e regras recorrentes, ordenadas pelas mais próximas.
+// Resumo do Calendário do Bolso na página inicial.
+// Cada item aponta direto para o evento correspondente na seção /calendario.
 import Icone from '../ui/Icone.astro';
 import { url } from '../../lib/url.js';
 import { calendario } from '../../data/inicio.js';
 import { selecionarCalendario } from '../../lib/calendario.js';
 
-const visiveis = new Set(selecionarCalendario(calendario).map((i) => `${i.data}|${i.texto}`));
-const ordenados = [
-  ...selecionarCalendario(calendario),
-  ...calendario.filter((i) => !visiveis.has(`${i.data}|${i.texto}`)),
-];
+const escolhidos = selecionarCalendario(calendario);
+const visiveis = new Set(escolhidos.map((i) => i.id));
+const ordenados = [...escolhidos, ...calendario.filter((i) => !visiveis.has(i.id))];
 ---
 <section data-calendario>
-  <h3><Icone nome="calendar-days" tamanho={18} /> Calendário</h3>
+  <h3><a class="cal-titulo" href={url('calendario')}><Icone nome="calendar-days" tamanho={18} /> Calendário</a></h3>
   <ul>
     {ordenados.map((i) => (
       <li
         data-tipo={i.tipo}
         data-mes={i.mes ?? ''}
         data-dia={i.dia ?? ''}
-        hidden={!visiveis.has(`${i.data}|${i.texto}`)}
+        data-mes-fim={i.mesFim ?? ''}
+        data-dia-fim={i.diaFim ?? ''}
+        hidden={!visiveis.has(i.id)}
       >
         <a href={url(i.caminho)}><b>{i.data}</b> · {i.texto}</a>
       </li>
     ))}
   </ul>
+  <p class="cal-mais"><a href={url('calendario')}>Abrir calendário completo <Icone nome="arrow-right" tamanho={14} /></a></p>
 </section>
 
 <script>
@@ -39,6 +41,8 @@ const ordenados = [
       tipo: el.dataset.tipo,
       mes: el.dataset.mes ? Number(el.dataset.mes) : undefined,
       dia: el.dataset.dia ? Number(el.dataset.dia) : undefined,
+      mesFim: el.dataset.mesFim ? Number(el.dataset.mesFim) : undefined,
+      diaFim: el.dataset.diaFim ? Number(el.dataset.diaFim) : undefined,
     }));
     const escolhidos = selecionarCalendario(itens, new Date());
     const ativos = new Set(escolhidos.map((i) => i.el));
@@ -53,10 +57,15 @@ const ordenados = [
 </script>
 
 <style>
-  h3 { font-family: var(--display); font-size: 18px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+  h3 { font-family: var(--display); font-size: 18px; margin: 0 0 10px; }
+  .cal-titulo { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+  .cal-titulo:hover { color: var(--destaque); }
   ul { list-style: none; padding: 0; margin: 0; }
   li { font-size: 14px; margin: 0 0 8px; }
   li[hidden] { display: none; }
-  a { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
-  a:hover { color: var(--destaque); text-decoration-color: var(--destaque); }
+  li a { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
+  li a:hover { color: var(--destaque); text-decoration-color: var(--destaque); }
+  .cal-mais { margin: 10px 0 0; font-size: 13px; }
+  .cal-mais a { display: inline-flex; gap: 4px; align-items: center; color: var(--destaque); font-weight: 600; }
+  .cal-mais a:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>

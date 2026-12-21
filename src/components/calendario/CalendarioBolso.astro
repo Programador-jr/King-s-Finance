@@ -1,0 +1,330 @@
+---
+// Grade mensal interativa do Calendário do Bolso.
+// Renderiza o mês atual no build (funciona sem JS) e permite navegar entre meses e clicar nos dias no cliente.
+import Icone from '../ui/Icone.astro';
+import { DIAS_SEMANA, gradeDoMes } from '../../lib/calendario.js';
+import { url } from '../../lib/url.js';
+
+const agora = new Date();
+const inicial = gradeDoMes(agora.getFullYear(), agora.getMonth() + 1);
+const base = url('');
+---
+<section class="cal" data-calendario-bolso data-base={base} data-ano={inicial.ano} data-mes={inicial.mes}>
+  <div class="cal__barra">
+    <button type="button" class="bt" data-acao="anterior" aria-label="Mês anterior">← Anterior</button>
+    <div class="cal__titulo">
+      <h2 data-saida="mes-ano">{inicial.nomeMes} de {inicial.ano}</h2>
+      <button type="button" class="cal__hoje" data-acao="hoje">Ir para hoje</button>
+    </div>
+    <button type="button" class="bt" data-acao="proximo" aria-label="Próximo mês">Próximo →</button>
+  </div>
+
+  <div class="cal__corpo">
+    <div class="cal__grade-box">
+      <div class="cal__semana" aria-hidden="true">
+        {DIAS_SEMANA.map((d) => <span>{d}</span>)}
+      </div>
+      <div class="cal__dias" data-saida="grade" role="grid" aria-label="Dias do mês">
+        {inicial.celulas.map((c) => {
+          if (!c.dia) return <div class="cal__vazio" aria-hidden="true" />;
+          const temFinanceiro = c.eventos.some((e) => e.tipo !== 'feriado' && e.id !== 'bolsa-familia');
+          const temBolsa = c.eventos.some((e) => e.id === 'bolsa-familia');
+          const temFeriado = c.eventos.some((e) => e.tipo === 'feriado');
+          const temAlgo = c.eventos.length > 0;
+          return (
+            <button
+              type="button"
+              class:list={['cal__dia', temAlgo && 'cal__dia--evento']}
+              data-dia={c.dia}
+              aria-label={`${c.dia} de ${inicial.nomeMes}${temAlgo ? `: ${c.eventos.map((e) => e.titulo).join(', ')}` : ''}`}
+            >
+              <span class="cal__num">{c.dia}</span>
+              {temAlgo && (
+                <span class="cal__pontos" aria-hidden="true">
+                  {temFinanceiro && <i class="ponto ponto--fin" />}
+                  {temBolsa && <i class="ponto ponto--bolsa" />}
+                  {temFeriado && <i class="ponto ponto--feriado" />}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <ul class="cal__legenda" aria-label="Legenda do calendário">
+        <li><i class="ponto ponto--fin" /> Salário, FGTS, 13º e prazos</li>
+        <li><i class="ponto ponto--bolsa" /> Bolsa Família (últimos 10 dias úteis)</li>
+        <li><i class="ponto ponto--feriado" /> Feriado nacional</li>
+      </ul>
+    </div>
+
+    <aside class="cal__painel" aria-live="polite">
+      <h3 class="cal__sub"><Icone nome="calendar-days" tamanho={18} /> <span data-saida="subtitulo">Datas de {inicial.nomeMes} de {inicial.ano}</span></h3>
+      <p class="cal__filtro" data-saida="filtro-dia" hidden>
+        Mostrando o dia <b data-saida="dia-selecionado"></b> ·
+        <button type="button" class="cal__limpar" data-acao="limpar-dia">ver o mês inteiro</button>
+      </p>
+      <ul class="cal__lista" data-saida="eventos">
+        {inicial.eventos.map((e) => (
+          <li class:list={['ev', `ev--${e.tipo}`]} data-ev-id={e.id}>
+            <div class="ev__topo">
+              <span class="ev__data">{e.dataExata}</span>
+              <span class="ev__cat">{e.categoria}</span>
+            </div>
+            <strong class="ev__titulo">{e.titulo}</strong>
+            <p class="ev__resumo">{e.resumo}</p>
+            <p class="ev__detalhes">{e.detalhes}</p>
+            <p class="ev__base">{e.baseLegal}</p>
+            {e.relacionado && <a class="ev__link" href={url(e.relacionado.caminho)}>{e.relacionado.texto} →</a>}
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { gradeDoMes, todosMarcos } from '../../lib/calendario.js';
+
+  const raiz = document.querySelector('[data-calendario-bolso]');
+  if (raiz) {
+    const base = (raiz.dataset.base || '/finance/').replace(/\/?$/, '/');
+    const linkPara = (caminho) => `${base}${caminho.replace(/^\//, '')}`;
+    const hoje = new Date();
+    const hojeAno = hoje.getFullYear();
+    const hojeMes = hoje.getMonth() + 1;
+    const hojeDia = hoje.getDate();
+
+    let ano = hojeAno;
+    let mes = hojeMes;
+    let diaSelecionado = null;
+    let eventoDestacado = null;
+
+    const elMesAno = raiz.querySelector('[data-saida="mes-ano"]');
+    const elSub = raiz.querySelector('[data-saida="subtitulo"]');
+    const elGrade = raiz.querySelector('[data-saida="grade"]');
+    const elEventos = raiz.querySelector('[data-saida="eventos"]');
+    const elFiltro = raiz.querySelector('[data-saida="filtro-dia"]');
+    const elDiaSel = raiz.querySelector('[data-saida="dia-selecionado"]');
+
+    const criar = (tag, classe, texto) => {
+      const el = document.createElement(tag);
+      if (classe) el.className = classe;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    };
+
+    const renderizar = () => {
+      const dados = gradeDoMes(ano, mes);
+      elMesAno.textContent = `${dados.nomeMes} de ${dados.ano}`;
+      elSub.textContent = `Datas de ${dados.nomeMes} de ${dados.ano}`;
+
+      elGrade.replaceChildren();
+      for (const c of dados.celulas) {
+        if (!c.dia) {
+          const vazio = criar('div', 'cal__vazio');
+          vazio.setAttribute('aria-hidden', 'true');
+          elGrade.appendChild(vazio);
+          continue;
+        }
+        const temFin = c.eventos.some((e) => e.tipo !== 'feriado' && e.id !== 'bolsa-familia');
+        const temBolsa = c.eventos.some((e) => e.id === 'bolsa-familia');
+        const temFeriado = c.eventos.some((e) => e.tipo === 'feriado');
+        const temAlgo = c.eventos.length > 0;
+        const ehHoje = ano === hojeAno && mes === hojeMes && c.dia === hojeDia;
+        const ehSel = diaSelecionado === c.dia;
+
+        const bt = criar('button', 'cal__dia');
+        bt.type = 'button';
+        bt.dataset.dia = String(c.dia);
+        if (temAlgo) bt.classList.add('cal__dia--evento');
+        if (ehHoje) bt.classList.add('cal__dia--hoje');
+        if (ehSel) {
+          bt.classList.add('cal__dia--ativo');
+          bt.setAttribute('aria-pressed', 'true');
+        }
+        bt.setAttribute(
+          'aria-label',
+          `${c.dia} de ${dados.nomeMes}${temAlgo ? `: ${c.eventos.map((e) => e.titulo).join(', ')}` : ''}`
+        );
+
+        bt.appendChild(criar('span', 'cal__num', String(c.dia)));
+        if (temAlgo) {
+          const pontos = criar('span', 'cal__pontos');
+          pontos.setAttribute('aria-hidden', 'true');
+          if (temFin) pontos.appendChild(criar('i', 'ponto ponto--fin'));
+          if (temBolsa) pontos.appendChild(criar('i', 'ponto ponto--bolsa'));
+          if (temFeriado) pontos.appendChild(criar('i', 'ponto ponto--feriado'));
+          bt.appendChild(pontos);
+        }
+        elGrade.appendChild(bt);
+      }
+
+      const lista = diaSelecionado
+        ? dados.eventos.filter((e) => (e.diasMarcados ? e.diasMarcados.includes(diaSelecionado) : e.dia === diaSelecionado))
+        : dados.eventos;
+
+      elFiltro.hidden = !diaSelecionado;
+      if (diaSelecionado) {
+        elDiaSel.textContent = `${String(diaSelecionado).padStart(2, '0')}/${String(mes).padStart(2, '0')}`;
+      }
+
+      elEventos.replaceChildren();
+      if (lista.length === 0) {
+        elEventos.appendChild(criar('li', 'ev ev--vazio', 'Sem prazo oficial ou feriado nacional marcado neste dia.'));
+      } else {
+        for (const e of lista) {
+          const li = criar('li', `ev ev--${e.tipo}`);
+          li.dataset.evId = e.id;
+          if (eventoDestacado === e.id) li.classList.add('ev--destaque');
+
+          const topo = criar('div', 'ev__topo');
+          topo.appendChild(criar('span', 'ev__data', e.dataExata));
+          topo.appendChild(criar('span', 'ev__cat', e.categoria));
+          li.appendChild(topo);
+
+          li.appendChild(criar('strong', 'ev__titulo', e.titulo));
+          li.appendChild(criar('p', 'ev__resumo', e.resumo));
+          li.appendChild(criar('p', 'ev__detalhes', e.detalhes));
+          li.appendChild(criar('p', 'ev__base', e.baseLegal));
+
+          if (e.relacionado) {
+            const a = criar('a', 'ev__link', `${e.relacionado.texto} →`);
+            a.href = linkPara(e.relacionado.caminho);
+            li.appendChild(a);
+          }
+          elEventos.appendChild(li);
+        }
+      }
+    };
+
+    const irParaMarco = (id) => {
+      const marco = todosMarcos.find((m) => m.id === id);
+      if (!marco) return;
+      eventoDestacado = id;
+      if (marco.tipo === 'anual') {
+        const alvoAno = (marco.mesFim ?? marco.mes) < hojeMes || ((marco.mesFim ?? marco.mes) === hojeMes && (marco.diaFim ?? marco.dia) < hojeDia)
+          ? hojeAno + 1
+          : hojeAno;
+        ano = alvoAno;
+        mes = marco.mes;
+        diaSelecionado = marco.dia;
+      } else {
+        ano = hojeAno;
+        mes = hojeMes;
+        const ev = gradeDoMes(ano, mes).eventos.find((e) => e.id === id);
+        diaSelecionado = ev?.dia ?? null;
+      }
+      renderizar();
+    };
+
+    const mudarMes = (delta) => {
+      mes += delta;
+      if (mes < 1) { mes = 12; ano -= 1; }
+      if (mes > 12) { mes = 1; ano += 1; }
+      diaSelecionado = null;
+      eventoDestacado = null;
+      renderizar();
+    };
+
+    raiz.querySelector('[data-acao="anterior"]')?.addEventListener('click', () => mudarMes(-1));
+    raiz.querySelector('[data-acao="proximo"]')?.addEventListener('click', () => mudarMes(1));
+    raiz.querySelector('[data-acao="hoje"]')?.addEventListener('click', () => {
+      ano = hojeAno;
+      mes = hojeMes;
+      diaSelecionado = null;
+      eventoDestacado = null;
+      renderizar();
+    });
+    raiz.querySelector('[data-acao="limpar-dia"]')?.addEventListener('click', () => {
+      diaSelecionado = null;
+      eventoDestacado = null;
+      renderizar();
+    });
+
+    elGrade.addEventListener('click', (ev) => {
+      const bt = ev.target.closest('button[data-dia]');
+      if (!bt) return;
+      const d = Number(bt.dataset.dia);
+      diaSelecionado = diaSelecionado === d ? null : d;
+      eventoDestacado = null;
+      renderizar();
+    });
+
+    document.addEventListener('click', (ev) => {
+      const bt = ev.target.closest('[data-ver-no-calendario]');
+      if (!bt) return;
+      irParaMarco(bt.dataset.verNoCalendario);
+      raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const hash = location.hash.replace(/^#/, '');
+    if (hash && todosMarcos.some((m) => m.id === hash)) {
+      irParaMarco(hash);
+    } else {
+      renderizar();
+    }
+  }
+</script>
+
+<style>
+  .cal { margin-top: 8px; }
+  .cal__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .cal__titulo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .cal__titulo h2 { font-family: var(--display); font-size: clamp(22px, 3vw, 28px); margin: 0; letter-spacing: -.02em; }
+  .cal__hoje { border: 0; background: transparent; color: var(--destaque); font: 600 13px var(--sans); cursor: pointer; padding: 2px 6px; text-decoration: underline; text-underline-offset: 3px; }
+  .cal__corpo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+
+  .cal__grade-box { border: var(--borda); border-radius: var(--raio); background: var(--alto); padding: 18px; box-shadow: var(--sombra-solida); }
+  .cal__semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; text-align: center; font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .cal__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .cal__dias :global(.cal__vazio) { aspect-ratio: 1; }
+  .cal__dias :global(.cal__dia) {
+    aspect-ratio: 1; border: 1px solid var(--linha); border-radius: 8px; background: var(--papel);
+    color: var(--tinta); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 4px; font: 500 15px var(--mono); transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .cal__dias :global(.cal__dia:hover) { border-color: var(--destaque); background: var(--destaque-claro); }
+  .cal__dias :global(.cal__dia--evento) { background: var(--alto); border-color: var(--tinta); font-weight: 600; }
+  .cal__dias :global(.cal__dia--hoje) { outline: 2px solid var(--destaque); outline-offset: -2px; }
+  .cal__dias :global(.cal__dia--ativo) { background: var(--destaque); color: #fff; border-color: var(--destaque); }
+  .cal__dias :global(.cal__dia--ativo .ponto) { box-shadow: 0 0 0 1.5px #fff; }
+  .cal__dias :global(.cal__pontos) { display: flex; gap: 3px; align-items: center; justify-content: center; }
+
+  .cal :global(.ponto) { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .cal :global(.ponto--fin) { background: var(--destaque); }
+  .cal :global(.ponto--bolsa) { background: var(--ambar); }
+  .cal :global(.ponto--feriado) { background: var(--alta); }
+
+  .cal__legenda { list-style: none; padding: 14px 0 0; margin: 14px 0 0; border-top: 1px solid var(--linha); display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--suave); }
+  .cal__legenda li { display: inline-flex; align-items: center; gap: 6px; }
+
+  .cal__painel { border: var(--borda); border-radius: var(--raio); background: var(--alto); padding: 18px 20px; }
+  .cal__sub { font-family: var(--display); font-size: 20px; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
+  .cal__filtro { margin: 0 0 12px; font-size: 13px; color: var(--suave); background: var(--destaque-claro); padding: 8px 12px; border-radius: 6px; }
+  .cal__filtro[hidden] { display: none; }
+  .cal__limpar { border: 0; background: transparent; color: var(--destaque); font: 600 13px var(--sans); cursor: pointer; padding: 0; text-decoration: underline; }
+  .cal__lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .cal__lista :global(.ev) { border: 1px solid var(--linha); border-radius: 8px; padding: 12px 14px; background: var(--papel); }
+  .cal__lista :global(.ev--destaque) { border: 2px solid var(--destaque); background: var(--destaque-claro); }
+  .cal__lista :global(.ev--feriado) { border-left: 4px solid var(--alta); }
+  .cal__lista :global(.ev--vazio) { color: var(--suave); font-size: 14px; text-align: center; }
+  .cal__lista :global(.ev__topo) { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .cal__lista :global(.ev__data) { font: 600 13px var(--mono); color: var(--destaque); }
+  .cal__lista :global(.ev--feriado .ev__data) { color: var(--alta); }
+  .cal__lista :global(.ev__cat) { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .cal__lista :global(.ev__titulo) { display: block; font-family: var(--display); font-size: 17px; line-height: 1.25; margin-bottom: 4px; }
+  .cal__lista :global(.ev__resumo) { margin: 0 0 6px; font-size: 14px; color: var(--tinta); }
+  .cal__lista :global(.ev__detalhes) { margin: 0 0 6px; font-size: 13px; color: var(--suave); }
+  .cal__lista :global(.ev__base) { margin: 0; font-size: 12px; color: var(--suave); font-family: var(--mono); }
+  .cal__lista :global(.ev__link) { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--destaque); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 900px) {
+    .cal__corpo { grid-template-columns: minmax(0, 1fr); }
+    .cal__grade-box { padding: 14px; }
+  }
+  @media (max-width: 480px) {
+    .cal__dias :global(.cal__dia) { font-size: 13px; }
+    .cal__barra { justify-content: center; }
+    .cal__titulo { order: -1; flex-basis: 100%; }
+  }
+</style>

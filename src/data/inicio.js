@@ -1,5 +1,6 @@
 // Conteúdo da página inicial.
 import { regrasVigentes as regras } from './regras/2026.js';
+import { todosMarcos } from '../lib/calendario.js';
 
 const minimo = regras.salarioMinimo.valor.toLocaleString('pt-BR', { minimumFractionDigits: 0 });
 
@@ -31,15 +32,17 @@ export const ferramentas = [
   { titulo: 'Planilha do mês', resumo: 'Para imprimir', icone: 'printer', caminho: 'ferramentas/planilha-do-mes' },
 ];
 
-export const calendario = [
-  { tipo: 'anual', mes: 1, dia: 1, data: '01/01', texto: 'Novo salário mínimo em vigor', caminho: 'seus-direitos/salario-minimo' },
-  { tipo: 'anual', mes: 1, dia: 31, data: 'Janeiro', texto: 'IPTU, IPVA e material escolar', caminho: 'casa-e-familia/janeiro-no-bolso' },
-  { tipo: 'anual', mes: 5, dia: 31, data: 'Mar a mai', texto: 'Declaração anual do Imposto de Renda', caminho: 'seus-direitos/imposto-de-renda-ate-5-mil' },
-  { tipo: 'anual', mes: 11, dia: 30, data: 'Até 30/11', texto: '1ª parcela do 13º salário', caminho: 'ferramentas/calculadora-de-13-e-ferias' },
-  { tipo: 'anual', mes: 12, dia: 20, data: 'Até 20/12', texto: '2ª parcela do 13º salário', caminho: 'ferramentas/calculadora-de-13-e-ferias' },
-  { tipo: 'mensal', data: '5º dia útil', texto: 'Prazo legal do salário CLT', caminho: 'seus-direitos/holerite' },
-  { tipo: 'mensal', data: 'Fim do mês', texto: 'Bolsa Família (últimos 10 dias úteis)', caminho: 'seus-direitos/beneficios-sociais' },
-];
+export const calendario = todosMarcos.map((m) => ({
+  id: m.id,
+  tipo: m.tipo,
+  mes: m.mes,
+  dia: m.dia,
+  mesFim: m.mesFim,
+  diaFim: m.diaFim,
+  data: m.data,
+  texto: m.titulo,
+  caminho: `calendario#${m.id}`,
+}));
 
 export const alertas = [
   { tipo: 'golpe', rotulo: 'Golpe', texto: 'falsa central pede para "testar o Pix".', caminho: 'banco-e-seguranca/falso-parente-falsa-central' },

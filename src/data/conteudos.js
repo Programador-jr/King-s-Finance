@@ -207,6 +207,11 @@ export const conteudos = [
     palavras: 'planilha imprimir orçamento folha papel pdf dívidas controle',
   },
   {
+    tipo: 'institucional', caminho: 'calendario', editorias: ['seus-direitos', 'fechar-o-mes'], formato: 'Calendário', icone: 'calendar-days',
+    titulo: 'Calendário do bolso', resumo: '5º dia útil do salário, FGTS, Bolsa Família, 13º, IR e feriados nacionais mês a mês.',
+    palavras: 'calendário 5º dia útil salário fgts bolsa família 13º décimo terceiro feriados irpf datas',
+  },
+  {
     tipo: 'institucional', caminho: 'glossario', editorias: [], formato: 'Glossário', icone: 'book-a',
     titulo: 'Glossário', resumo: 'As palavras do mundo do dinheiro, explicadas em uma ou duas frases.',
     palavras: 'glossário termos o que é significado',
