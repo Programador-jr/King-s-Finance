@@ -11,13 +11,25 @@ import Topo from '../components/layout/Topo.astro';
 import Newsletter from '../components/layout/Newsletter.astro';
 import Rodape from '../components/layout/Rodape.astro';
 import BarraInferior from '../components/layout/BarraInferior.astro';
+import { SITE, enderecoPublico } from '../lib/url.js';
 
-interface Props { titulo: string; descricao: string; }
-const { titulo, descricao } = Astro.props;
+interface Props { titulo: string; descricao: string; indexar?: boolean; }
+const { titulo, descricao, indexar = true } = Astro.props;
 // Qual atalho da barra inferior fica marcado nesta página.
 const caminho = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/^\/|\/$/g, '');
 const atual = caminho === '' ? 'inicio' : caminho.startsWith('ferramentas') ? 'ferramentas' : caminho.startsWith('cabe-no-meu-bolso') ? 'cabe' : caminho.startsWith('buscar') ? 'buscar' : '';
 const tituloCompleto = titulo === "King's Finance" ? titulo : `${titulo} | King's Finance`;
+// Endereço público da página, sem barra no fim (a home é /finance).
+const canonica = enderecoPublico(caminho);
+const imagem = `${SITE}/assets/og-image.png`;
+const editora = { '@type': 'NewsMediaOrganization', '@id': `${SITE}/#organization`, name: "King's Newsletter", url: `${SITE}/` };
+const dados = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${enderecoPublico()}#website`, name: "King's Finance", url: enderecoPublico(), inLanguage: 'pt-BR', publisher: editora },
+    { '@type': 'WebPage', '@id': `${canonica}#webpage`, url: canonica, name: tituloCompleto, description: descricao, inLanguage: 'pt-BR', isPartOf: { '@id': `${enderecoPublico()}#website` } },
+  ],
+};
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -26,6 +38,20 @@ const tituloCompleto = titulo === "King's Finance" ? titulo : `${titulo} | King'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
+    <meta name="robots" content={indexar ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow'} />
+    {indexar && <link rel="canonical" href={canonica} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="King's Finance" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagem} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={imagem} />
+    {indexar && <script is:inline type="application/ld+json" set:html={JSON.stringify(dados).replace(/</g, '\\u003c')} />}
     <meta name="theme-color" content="#1d4e89" />
     <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
   </head>
