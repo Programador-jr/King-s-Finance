@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icone from '../components/ui/Icone.astro';
 import { url } from '../lib/url.js';
 ---
-<Base titulo="Página não encontrada" descricao="A página que você procurou não existe.">
+<Base indexar={false} titulo="Página não encontrada" descricao="A página que você procurou não existe.">
   <section class="nada">
     <span class="mini">Erro 404</span>
     <h1>Essa página não existe (ou mudou de lugar).</h1>

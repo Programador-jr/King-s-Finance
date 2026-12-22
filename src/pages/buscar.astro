@@ -23,7 +23,7 @@ const itens = [
 ];
 const sugestoes = ['rescisão', 'golpe', 'juros', 'nome sujo', 'benefício', 'INSS'];
 ---
-<Base titulo="Buscar" descricao="Busque artigos, ferramentas e termos do glossário da King's Finance.">
+<Base indexar={false} titulo="Buscar" descricao="Busque artigos, ferramentas e termos do glossário da King's Finance.">
   <Trilha itens={[{ texto: 'Buscar' }]} />
   <CabecalhoSecao rotulo="Busca" icone="search" titulo="O que você procura?">
     <form class="busca" action={url('buscar')} method="get" role="search" data-busca>
