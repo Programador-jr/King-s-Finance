@@ -6,6 +6,7 @@ import IndicacaoMyFinance from './IndicacaoMyFinance.astro';
 import { url } from '../../lib/url.js';
 import { editorias, doTipo } from '../../data/conteudos.js';
 import { situacoes } from '../../data/inicio.js';
+import { familia } from '../../data/familia.js';
 
 const links = [
   { texto: 'Editorias', href: url('#editorias') },
@@ -25,6 +26,10 @@ const ferramentas = doTipo('ferramenta');
   <a class="logo" href={url()}>King's <span>Finance</span></a>
   <nav aria-label="Principal">{links.map((l) => <a href={l.href}>{l.texto}</a>)}</nav>
   <div class="acoes">
+    <details class="familia">
+      <summary class="bt" aria-label="Família Kings"><Icone nome="layout-grid" tamanho={16} /><span class="familia__rotulo">Família Kings</span></summary>
+      <ul class="familia__lista">{familia.map((f) => <li><a href={f.href} aria-current={f.atual ? 'page' : undefined} class:list={{ atual: f.atual }}><b>{f.nome}</b><span>{f.resumo}</span></a></li>)}</ul>
+    </details>
     <a class="bt acoes__buscar" href={url('buscar')}><Icone nome="search" tamanho={16} /> Buscar</a>
     <button class="bt bt--cheio acoes__menu" type="button" aria-expanded="false" aria-controls="menu-completo" data-menu-botao>
       <span data-menu-icone="abrir"><Icone nome="menu" tamanho={16} /></span><span data-menu-icone="fechar" hidden><Icone nome="x" tamanho={16} /></span>
@@ -65,10 +70,20 @@ const ferramentas = doTipo('ferramenta');
         <div class="menu__mf"><IndicacaoMyFinance compacto /></div>
       </div>
     </div>
+    <nav class="menu__bloco menu__familia" aria-label="Família Kings">
+      <span class="mini">Família Kings</span>
+      <ul class="menu__fam">{familia.map((f) => <li><a href={f.href} aria-current={f.atual ? 'page' : undefined} class:list={{ atual: f.atual }}><b>{f.nome}</b><span>{f.resumo}</span></a></li>)}</ul>
+    </nav>
   </div>
 </div>
 
 <script>
+  // Seletor "Família Kings": fecha ao clicar fora ou com Esc.
+  const familia = document.querySelector('details.familia');
+  if (familia) {
+    document.addEventListener('click', (e) => { if (familia.open && !familia.contains(e.target)) familia.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && familia.open) { familia.open = false; familia.querySelector('summary').focus(); } });
+  }
   const menu = document.getElementById('menu-completo');
   const botoes = [...document.querySelectorAll('[data-menu-botao]')];
   if (menu && botoes.length) {
@@ -108,7 +123,7 @@ const ferramentas = doTipo('ferramenta');
 </script>
 
 <style>
-  .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: var(--borda); }
+  .topo { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: var(--borda); }
   .logo { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.02em; white-space: nowrap; }
   .logo span { color: var(--destaque); border-bottom: 3px solid var(--destaque); transition: border-color .2s ease; }
   .logo:hover span { border-bottom-color: var(--tinta); }
@@ -118,6 +133,19 @@ const ferramentas = doTipo('ferramenta');
   .topo > nav a:hover { color: var(--tinta); }
   .topo > nav a:hover::after { transform: scaleX(1); }
   .acoes { display: flex; gap: 10px; }
+  .familia { position: relative; }
+  .familia > summary { list-style: none; }
+  .familia > summary::after { display: none; }
+  .familia__lista { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 280px; list-style: none; margin: 0; padding: 6px; background: var(--alto); border: var(--borda); border-radius: 10px; box-shadow: var(--sombra-solida); animation: menu-entra .2s cubic-bezier(.2, .8, .2, 1); }
+  .familia__lista a, .menu__fam a { display: grid; gap: 1px; padding: 8px 10px; border-radius: 8px; transition: background-color .16s ease; }
+  .familia__lista a:hover, .menu__fam a:hover { background: var(--destaque-claro); }
+  .familia__lista b, .menu__fam b { font: 700 15px var(--display); }
+  .familia__lista span, .menu__fam span { font-size: 13px; color: var(--suave); }
+  .familia a.atual, .menu__fam a.atual { background: var(--destaque-claro); }
+  .familia a.atual b, .menu__fam a.atual b { color: var(--destaque); }
+  .menu__familia { margin-top: 24px; }
+  .menu__fam { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 1100px) { .familia__rotulo { display: none; } }
 
   .menu { border-bottom: var(--borda); padding: 20px 0 24px; background: var(--papel); animation: menu-entra .22s cubic-bezier(.2, .8, .2, 1); }
   .menu--fechando { animation: menu-sai .18s ease forwards; }
@@ -163,5 +191,7 @@ const ferramentas = doTipo('ferramenta');
     .menu__busca .bt { display: none; }
     .menu__exemplos { margin: 6px 4px 14px; }
     .menu__mf { margin-top: 14px; }
+    .menu__familia { margin-top: 0; }
+    .menu__fam { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   }
 </style>
